@@ -27,6 +27,7 @@ end
 
 function Bags.Scan()
     local byCat, seen = {}, {}
+    local mage = select(2, UnitClass("player")) == "MAGE"
     for _, cat in ipairs(ns.Settings.CATEGORIES) do byCat[cat] = {} end
     for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4 do   -- with the reagent bag
         for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
@@ -35,6 +36,8 @@ function Bags.Scan()
             if id and not seen[id] then
                 seen[id] = true
                 local cats = ns.Classify.Of(id)
+                -- Forever's mage scrolls need the Comprehension skill: of no use to other classes.
+                if cats[1] == "scrolls" and not mage and ns.Classify.NeedsSkill(id) then cats = {} end
                 if #cats > 0 then
                     local entry = newEntry(id, info)
                     local conjured = entry.conjured and ns.Settings.Get("show_conjured")
@@ -47,6 +50,7 @@ function Bags.Scan()
             end
         end
     end
+    byCat.elixirs2 = byCat.elixirs
     -- The trinket worn in each slot heads its list; the bag ones can replace it.
     for cat, slot in pairs(Bags.TRINKET_SLOTS) do
         local id = GetInventoryItemID("player", slot)
@@ -64,7 +68,7 @@ function Bags.Scan()
             end
             if id then
                 table.insert(byCat[cat], { id = id, spell = true, name = C_Spell.GetSpellName(id) or ("spell:" .. id),
-                    icon = C_Spell.GetSpellTexture(id), minLevel = 0, itemLevel = 0 })
+                    icon = C_Spell.GetSpellTexture(id), minLevel = 0, itemLevel = 0, conjured = false })
             end
         end
     end

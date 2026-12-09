@@ -61,6 +61,49 @@ M.cooldowns.spell20577 = nil
 M.known, M.spells[20577] = nil, nil
 Bar.Refresh()
 
+-- Astral Recall joins the hearthstone button; the hearthstone itself stays first.
+M.known, M.spells[556] = { [556] = true }, "Astral Recall"
+Bar.Refresh()
+M.check("astral recall alone", Bar.ButtonOf("hearthstone"):GetAttribute("spell"), 556)
+M.items[6948], M.bags[6948] = { name = "Hearthstone", icon = 11 }, 1
+Bar.Refresh()
+M.check("hearthstone before astral recall", Bar.ButtonOf("hearthstone"):GetAttribute("item"), "item:6948")
+M.known, M.spells[556], M.items[6948], M.bags[6948] = nil, nil, nil, nil
+
+-- A second elixir button uses another elixir than the first.
+M.items[13452] = { name = "Elixir of the Mongoose", minLevel = 46, itemLevel = 56, icon = 12 }
+M.items[9179] = { name = "Elixir of Greater Intellect", minLevel = 37, itemLevel = 47, icon = 13 }
+M.bags[13452], M.bags[9179] = 1, 1
+S.Set("show_elixirs2", true)
+M.check("elixir 1: best", Bar.ButtonOf("elixirs"):GetAttribute("item"), "item:13452")
+M.check("elixir 2: the next one", Bar.ButtonOf("elixirs2"):GetAttribute("item"), "item:9179")
+ns.Choice.Set("elixirs", 9179)
+Bar.Refresh()
+M.check("elixir 2 follows a hand choice on 1", Bar.ButtonOf("elixirs2"):GetAttribute("item"), "item:13452")
+ns.Choice.Set("elixirs", nil)
+M.bags[9179] = 0
+Bar.Refresh()
+M.check("one elixir: second button empty", Bar.ButtonOf("elixirs2"):IsShown(), false)
+S.Set("show_elixirs2", false)
+M.items[13452], M.items[9179], M.bags[13452], M.bags[9179] = nil, nil, nil, nil
+
+-- Scrolls that need a skill (Forever's mage Comprehension) show for mages only.
+ITEM_MIN_SKILL = "Requires %s (%d)"
+M.items[90100] = { name = "Scroll: DOST OREM", subclassID = 4, icon = 14 }
+M.bags[90100] = 1
+C_TooltipInfo = { GetItemByID = function(id)
+    return { lines = { { leftText = "Scroll" }, { leftText = id == 90100 and "Requires Comprehension (175)" or "x" } } }
+end }
+ns.Classify.Reset()
+Bar.Refresh()
+M.check("priest: no comprehension scroll", shown("scrolls"), false)
+M.class = "MAGE"
+Bar.Refresh()
+M.check("mage: comprehension scroll", Bar.ButtonOf("scrolls"):GetAttribute("item"), "item:90100")
+M.class, C_TooltipInfo, M.items[90100], M.bags[90100] = nil, nil, nil, nil
+ns.Classify.Reset()
+Bar.Refresh()
+
 -- Empty categories kept when asked.
 S.Set("hideEmpty", false)
 M.check("empty flasks kept", shown("flasks"), true)

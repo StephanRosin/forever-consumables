@@ -38,9 +38,9 @@ local function Names()
     return found, complete
 end
 
-local conjured = {}
+local conjured, needsSkill = {}, {}
 
-function Classify.Reset() names, cache, conjured = nil, {}, {} end
+function Classify.Reset() names, cache, conjured, needsSkill = nil, {}, {}, {} end
 
 local BY_SPELL = {
     { "refreshment", { "food", "drink" } },
@@ -96,6 +96,20 @@ function Classify.IsConjured(id)
     end
     -- An item the client has not loaded yet has an empty tooltip: ask again.
     if C_Item.IsItemDataCachedByID(id) then conjured[id] = found end
+    return found
+end
+
+-- The tooltip names a skill the item requires ("Requires Comprehension (175)").
+function Classify.NeedsSkill(id)
+    if needsSkill[id] ~= nil then return needsSkill[id] end
+    local pattern = (ITEM_MIN_SKILL or "Requires %s (%d)"):gsub("[%(%)%.%-%+%*%?%[%]%^%$]", "%%%0")
+    pattern = "^" .. pattern:gsub("%%s", ".+"):gsub("%%d", "%%d+") .. "$"
+    local tooltip = C_TooltipInfo and C_TooltipInfo.GetItemByID(id)
+    local found = false
+    for _, line in ipairs(tooltip and tooltip.lines or {}) do
+        if type(line.leftText) == "string" and line.leftText:find(pattern) then found = true end
+    end
+    if C_Item.IsItemDataCachedByID(id) then needsSkill[id] = found end
     return found
 end
 

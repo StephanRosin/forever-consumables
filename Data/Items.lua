@@ -78,6 +78,7 @@ Items.LISTS = {
 -- Spells with a button of their own, shown only when the character knows them.
 -- A table lists the ranks, lowest first: the highest known rank is used.
 Items.SPELLS = {
+    hearthstone = { 556 },                          -- Astral Recall (Shaman)
     other = { 20577 },                              -- Cannibalize (Undead)
     -- shortcut: rank IDs from memory, not yet checked in game.
     weapon = {                                      -- Shaman weapon imbues, main hand only

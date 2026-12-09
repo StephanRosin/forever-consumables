@@ -21,7 +21,7 @@ Bar.ICONS = {
     conjured = "Interface\\Icons\\INV_Drink_18",
     healing = "Interface\\Icons\\INV_Potion_54", healthstone = "Interface\\Icons\\INV_Stone_04", mana = "Interface\\Icons\\INV_Potion_76",
     potions = "Interface\\Icons\\INV_Potion_41", flasks = "Interface\\Icons\\INV_Potion_62",
-    elixirs = "Interface\\Icons\\INV_Potion_32", protection = "Interface\\Icons\\INV_Potion_16",
+    elixirs = "Interface\\Icons\\INV_Potion_32", elixirs2 = "Interface\\Icons\\INV_Potion_32", protection = "Interface\\Icons\\INV_Potion_16",
     scrolls = "Interface\\Icons\\INV_Scroll_03", bandages = "Interface\\Icons\\INV_Misc_Bandage_15",
     weapon = "Interface\\Icons\\INV_Stone_SharpeningStone_01",
     quest = "Interface\\Icons\\INV_Misc_Note_01",
@@ -313,8 +313,9 @@ function Bar.Refresh()
     local buffFirst = S.Get("buffFoodUnfed") and not wellFed
     local visible = {}
     for _, cat in ipairs(S.Order()) do
-        local list = lastScan[cat]
-        if S.Get("show_" .. cat) and not (noMana and MANA_ONLY[cat]) and (#list > 0 or not S.Get("hideEmpty")) then
+        -- The second elixir button needs a second elixir.
+        local n = #lastScan[cat] - (cat == "elixirs2" and 1 or 0)
+        if S.Get("show_" .. cat) and not (noMana and MANA_ONLY[cat]) and (n > 0 or not S.Get("hideEmpty")) then
             visible[#visible + 1] = cat
         end
     end
@@ -332,6 +333,12 @@ function Bar.Refresh()
             -- A trinket button uses its slot; the picker swaps what is worn there.
             local first = lastScan[cat][1]
             b.entry = first and first.slot and first or nil
+        elseif cat == "elixirs2" then
+            -- Elixirs stack: the second button skips what the first one uses.
+            local first = ns.Choice.Resolve(lastScan.elixirs, ns.Choice.Get("elixirs"), level)
+            local rest = {}
+            for _, e in ipairs(lastScan[cat]) do if e ~= first then rest[#rest + 1] = e end end
+            b.entry = ns.Choice.Resolve(rest, ns.Choice.Get(cat), level)
         else
             b.entry = ns.Choice.Resolve(lastScan[cat], ns.Choice.Get(cat), level, cat == "food" and buffFirst)
         end
