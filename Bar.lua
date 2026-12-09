@@ -340,7 +340,7 @@ function Bar.Refresh()
             for _, e in ipairs(lastScan[cat]) do if e ~= first then rest[#rest + 1] = e end end
             b.entry = ns.Choice.Resolve(rest, ns.Choice.Get(cat), level)
         else
-            b.entry = ns.Choice.Resolve(lastScan[cat], ns.Choice.Get(cat), level, cat == "food" and buffFirst)
+            b.entry = ns.Choice.Resolve(lastScan[cat], ns.Choice.Get(cat), level, cat == "food" and buffFirst, cat)
         end
         local e = b.entry
         b:SetAttribute("type", e and e.spell and "spell" or "item")
@@ -429,8 +429,40 @@ ns.On("UNIT_AURA", function(unit)
 end)
 ns.On("PLAYER_LEVEL_UP", function() C_Timer.After(0.5, Bar.Refresh) end)
 ns.On("PLAYER_EQUIPMENT_CHANGED", function() Bar.Refresh() end)
-ns.On("BAG_UPDATE_COOLDOWN", function() Bar.UpdateDisplay() end)
-ns.On("SPELL_UPDATE_COOLDOWN", function() Bar.UpdateDisplay() end)
+
+-- Reevaluate the automatic Hearthstone selection on cooldown changes.
+local function refreshAutomaticHearthstone()
+    if InCombatLockdown() or inCombat then return end
+
+    local b = buttons.hearthstone
+    if not b or not b:IsShown() then return end
+
+    local best = ns.Choice.Resolve(
+        lastScan.hearthstone or {},
+        ns.Choice.Get("hearthstone"),
+        UnitLevel("player") or 1,
+        false,
+        "hearthstone"
+    )
+
+    if best ~= b.entry then
+        Bar.Refresh()
+    end
+end
+
+ns.On("BAG_UPDATE_COOLDOWN", function()
+    refreshAutomaticHearthstone()
+    Bar.UpdateDisplay()
+end)
+
+ns.On("SPELL_UPDATE_COOLDOWN", function()
+    refreshAutomaticHearthstone()
+    Bar.UpdateDisplay()
+end)
+
+-- Cooldown expiration may not generate an event.
+C_Timer.NewTicker(0.5, refreshAutomaticHearthstone)
+
 ns.On("UPDATE_BINDINGS", updateHotkeys)
 ns.On("PLAYER_REGEN_DISABLED", function()
     inCombat = true
@@ -439,7 +471,12 @@ ns.On("PLAYER_REGEN_DISABLED", function()
 end)
 ns.On("PLAYER_REGEN_ENABLED", function()
     inCombat = false
-    if dirty then Bar.Refresh() else Bar.UpdateDisplay() end
+    if dirty then
+        Bar.Refresh()
+    else
+        refreshAutomaticHearthstone()
+        Bar.UpdateDisplay()
+    end
     Bar.ApplyAlpha()
 end)
 -- Item data that was not cached at login arrives later: rescan, at most
