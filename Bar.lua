@@ -28,6 +28,8 @@ Bar.ICONS = {
     quest = "Interface\\Icons\\INV_Misc_Note_01",
     trinket1 = "Interface\\Icons\\INV_Jewelry_Talisman_07", trinket2 = "Interface\\Icons\\INV_Jewelry_Talisman_07",
     hearthstone = "Interface\\Icons\\INV_Misc_Rune_01", other = "Interface\\Icons\\INV_Misc_QuestionMark",
+    custom1 = "Interface\\Icons\\INV_Misc_Bag_10", custom2 = "Interface\\Icons\\INV_Misc_Bag_10",
+    custom3 = "Interface\\Icons\\INV_Misc_Bag_10",
 }
 local MAIN_HAND_SLOT, OFF_HAND_SLOT = 16, 17
 local TOGGLE_OPEN = "Interface\\Buttons\\UI-MinusButton-Up"

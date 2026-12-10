@@ -115,6 +115,7 @@ local function widgetFor(page, opt)
         return Widgets.Dropdown(page, o)
     end
     if kind == "color" then return Widgets.Color(page, o) end
+    if kind == "text" then return Widgets.TextInput(page, o) end
     o.min, o.max, o.step = opt.min, opt.max, opt.step or 1
     return Widgets.Slider(page, o)
 end

@@ -11,9 +11,13 @@ local Settings = {}
 ns.Settings = Settings
 
 Settings.CATEGORIES = { "food", "drink", "conjured", "healing", "healthstone", "mana", "runes", "potions", "flasks", "elixirs", "elixirs2", "juju", "protection",
-    "scrolls", "bandages", "weapon", "quest", "trinket1", "trinket2", "hearthstone", "other" }
+    "scrolls", "bandages", "weapon", "quest", "trinket1", "trinket2", "hearthstone", "other",
+    "custom1", "custom2", "custom3" }
 -- Off by default, so nothing moves for players already using the bar.
-Settings.OPTIONAL = { conjured = true, elixirs2 = true, runes = true, juju = true }
+-- Three fixed slots with items the player picks: the secure buttons and Bindings.xml need fixed names.
+Settings.CUSTOM = { "custom1", "custom2", "custom3" }
+Settings.OPTIONAL = { conjured = true, elixirs2 = true, runes = true, juju = true,
+    custom1 = true, custom2 = true, custom3 = true }
 Settings.POINTS = { "TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT", "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" }
 
 local DEFS = {
@@ -70,6 +74,9 @@ for _, cat in ipairs(Settings.CATEGORIES) do
     -- The trinket slots and the second elixir button are optional too.
     DEFS[#DEFS + 1] = { key = "show_" .. cat, type = "bool",
         default = not Settings.OPTIONAL[cat] and not cat:find("^trinket") }
+end
+for _, cat in ipairs(Settings.CUSTOM) do
+    DEFS[#DEFS + 1] = { key = "items_" .. cat, type = "text", default = "" }   -- item IDs, comma separated
 end
 
 local byKey = {}
@@ -132,6 +139,18 @@ function Settings.Set(key, value)
     Settings.Changed(key)
     return true
 end
+
+-- The item IDs of a custom slot; anything else in the text (an import) is dropped.
+function Settings.CustomItems(cat)
+    local ids, seen = {}, {}
+    for n in tostring(Settings.Get("items_" .. cat) or ""):gmatch("%d+") do
+        local id = tonumber(n)
+        if not seen[id] then seen[id] = true; ids[#ids + 1] = id end
+    end
+    return ids
+end
+
+function Settings.SetCustomItems(cat, ids) return Settings.Set("items_" .. cat, table.concat(ids, ",")) end
 
 -- Category order -----------------------------------------------------------
 

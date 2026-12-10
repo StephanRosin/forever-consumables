@@ -25,34 +25,49 @@ local function newEntry(id, info)
     }
 end
 
-function Bags.Scan()
-    local byCat, seen = {}, {}
-    local mage = select(2, UnitClass("player")) == "MAGE"
-    for _, cat in ipairs(ns.Settings.CATEGORIES) do byCat[cat] = {} end
-    for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4 do   -- with the reagent bag
+-- Every bag slot (with the reagent bag): fn(id, info).
+local function eachBagItem(fn)
+    for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4 do
         for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
             local info = C_Container.GetContainerItemInfo(bag, slot)
-            local id = info and info.itemID
-            if id and not seen[id] then
-                seen[id] = true
-                local cats = ns.Classify.Of(id)
-                -- Forever's mage scrolls need the Comprehension skill: of no use to other classes.
-                if cats[1] == "scrolls" and not mage and ns.Classify.NeedsSkill(id) then cats = {} end
-                if #cats > 0 then
-                    local entry = newEntry(id, info)
-                    local conjured = entry.conjured and ns.Settings.Get("show_conjured")
-                    for _, cat in ipairs(cats) do
-                        -- Conjured food and water (also both at once) stand once in their own category.
-                        if conjured and (cat == "food" or cat == "drink") then cat = "conjured" end
-                        -- Runes and Juju keep their old place until their own button is on.
-                        if cat == "runes" and not ns.Settings.Get("show_runes") then cat = "mana" end
-                        if cat == "juju" and not ns.Settings.Get("show_juju") then cat = "elixirs" end
-                        if byCat[cat][#byCat[cat]] ~= entry then table.insert(byCat[cat], entry) end
-                    end
+            if info and info.itemID then fn(info.itemID, info) end
+        end
+    end
+end
+
+function Bags.Scan()
+    local byCat, seen = {}, {}
+    local custom = {}
+    for _, cat in ipairs(ns.Settings.CUSTOM) do
+        for _, id in ipairs(ns.Settings.CustomItems(cat)) do
+            custom[id] = custom[id] or {}
+            table.insert(custom[id], cat)
+        end
+    end
+    local mage = select(2, UnitClass("player")) == "MAGE"
+    for _, cat in ipairs(ns.Settings.CATEGORIES) do byCat[cat] = {} end
+    eachBagItem(function(id, info)
+        if not seen[id] then
+            seen[id] = true
+            local cats = ns.Classify.Of(id)
+            -- Forever's mage scrolls need the Comprehension skill: of no use to other classes.
+            if cats[1] == "scrolls" and not mage and ns.Classify.NeedsSkill(id) then cats = {} end
+            -- A custom slot takes any item, and the item keeps its own category too.
+            for _, cat in ipairs(custom[id] or {}) do cats[#cats + 1] = cat end
+            if #cats > 0 then
+                local entry = newEntry(id, info)
+                local conjured = entry.conjured and ns.Settings.Get("show_conjured")
+                for _, cat in ipairs(cats) do
+                    -- Conjured food and water (also both at once) stand once in their own category.
+                    if conjured and (cat == "food" or cat == "drink") then cat = "conjured" end
+                    -- Runes and Juju keep their old place until their own button is on.
+                    if cat == "runes" and not ns.Settings.Get("show_runes") then cat = "mana" end
+                    if cat == "juju" and not ns.Settings.Get("show_juju") then cat = "elixirs" end
+                    if byCat[cat][#byCat[cat]] ~= entry then table.insert(byCat[cat], entry) end
                 end
             end
         end
-    end
+    end)
     byCat.elixirs2 = byCat.elixirs
     -- The trinket worn in each slot heads its list; the bag ones can replace it.
     for cat, slot in pairs(Bags.TRINKET_SLOTS) do
@@ -82,4 +97,51 @@ function Bags.Scan()
         end)
     end
     return byCat
+end
+
+-- An item ID from a link, an ID, or a name. The client only knows the names of
+-- items it has loaded: shortcut: a name works for items in the bags (or cached), else the ID is needed.
+function Bags.Resolve(text)
+    text = tostring(text or ""):match("^%s*(.-)%s*$")
+    if text == "" then return nil end
+    local id = tonumber(text:match("item:(%d+)") or text:match("^#?(%d+)$"))
+    if id then return C_Item.GetItemInfoInstant(id) and id or nil end
+    local want, found = text:lower(), nil
+    eachBagItem(function(bagID, info)
+        local name = info.itemName or C_Item.GetItemInfo(bagID)
+        if not found and name and name:lower() == want then found = bagID end
+    end)
+    if found then return found end
+    local ok, cached = pcall(C_Item.GetItemInfoInstant, text)
+    return ok and type(cached) == "number" and cached or nil
+end
+
+-- Adds an item to a custom slot (switching the slot on); false when the text names no item.
+function Bags.AddCustom(cat, text)
+    local id = Bags.Resolve(text)
+    if not id then
+        ns.Print(ns.L.CUSTOM_NOT_FOUND:format(tostring(text)))
+        return false
+    end
+    local ids = ns.Settings.CustomItems(cat)
+    for _, have in ipairs(ids) do if have == id then return true end end
+    ids[#ids + 1] = id
+    ns.Settings.SetCustomItems(cat, ids)
+    if not ns.Settings.Get("show_" .. cat) then ns.Settings.Set("show_" .. cat, true) end
+    return true
+end
+
+function Bags.RemoveCustom(cat, id)
+    local ids = ns.Settings.CustomItems(cat)
+    for i, have in ipairs(ids) do
+        if have == id then table.remove(ids, i); return ns.Settings.SetCustomItems(cat, ids) end
+    end
+end
+
+-- The name to show for an item; asks the client to load one it does not know yet.
+function Bags.ItemName(id)
+    local name = C_Item.GetItemInfo(id)
+    if name then return name end
+    if C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
+    return "item:" .. id
 end

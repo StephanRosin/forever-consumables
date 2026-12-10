@@ -13,8 +13,10 @@ M.items = {
     [8766] = { name = "Morning Glory Dew", spell = "Drink", minLevel = 45, itemLevel = 55, icon = 8 },
     [20520] = { name = "Dark Rune", minLevel = 0, itemLevel = 1, icon = 9 },
     [12451] = { name = "Juju Power", minLevel = 0, itemLevel = 1, icon = 10 },
+    [4390] = { name = "Iron Grenade", classID = 7, minLevel = 0, itemLevel = 1, icon = 11 },   -- no category of its own
+    [9999] = { name = "Far Away Thing", classID = 7, icon = 12 },                              -- known, not in the bags
 }
-M.bags = { [118] = 4, [929] = 2, [13446] = 1, [4599] = 10, [21023] = 3, [8079] = 20, [8766] = 5, [20520] = 2, [12451] = 3 }
+M.bags = { [118] = 4, [929] = 2, [13446] = 1, [4599] = 10, [21023] = 3, [8079] = 20, [8766] = 5, [20520] = 2, [12451] = 3, [4390] = 6 }
 local ns = M.LoadAddon()
 local B, C = ns.Bags, ns.Choice
 
@@ -129,5 +131,32 @@ M.check("stored per character", ns.CharDB().choice.healing, 118)
 M.check("get", C.Get("healing"), 118)
 C.Set("healing", nil)
 M.check("back to automatic", C.Get("healing"), nil)
+
+-- Custom slots: any item, added by name, ID or link, shown under its own category too.
+local S = ns.Settings
+local printed = {}
+ns.Print = function(msg) printed[#printed + 1] = msg end
+M.check("custom off by default", S.Get("show_custom1"), false)
+M.check("grenade in no category", B.Scan().custom1[1], nil)
+M.check("add by name, any case", B.AddCustom("custom1", "  iron GRENADE "), true)
+M.check("adding switches the slot on", S.Get("show_custom1"), true)
+M.check("add by link", B.AddCustom("custom1", "|cffffffff|Hitem:12451::::|h[Juju Power]|h|r"), true)
+M.check("add by ID", B.AddCustom("custom1", "9999"), true)
+M.check("no duplicate", B.AddCustom("custom1", "4390"), true)
+M.check("stored", S.Get("items_custom1"), "4390,12451,9999")
+M.check("unknown name refused", B.AddCustom("custom1", "Nothing Like This"), false)
+M.check("unknown name told", printed[1] ~= nil and printed[1]:find("Nothing Like This", 1, true) ~= nil, true)
+M.check("unknown ID refused", B.AddCustom("custom1", "123456"), false)
+local cs = B.Scan()
+M.check("custom: bag items only", #cs.custom1, 2)
+M.check("custom: grenade", cs.custom1[1].id, 4390)
+M.check("juju keeps its own category", cs.elixirs[1] and cs.elixirs[1].id, 12451)
+M.check("item name for the list", B.ItemName(9999), "Far Away Thing")
+M.check("unknown item shows its ID", B.ItemName(424242), "item:424242")
+B.RemoveCustom("custom1", 12451)
+M.check("removed", S.Get("items_custom1"), "4390,9999")
+S.Set("items_custom1", "4390;x,,abc 9999")
+M.check("junk in imported text dropped", table.concat(S.CustomItems("custom1"), ","), "4390,9999")
+S.Set("items_custom1", "")
 
 M.done()

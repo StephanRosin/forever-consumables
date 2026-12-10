@@ -130,6 +130,36 @@ local function displayTab()
     }
 end
 
+-- A custom slot: add by name, ID or link; the list shows the names, Remove drops the one picked there.
+local picked = {}
+local function customRows(cat)
+    local key = "items_" .. cat
+    local function current()
+        local ids = S.CustomItems(cat)
+        for _, id in ipairs(ids) do if id == picked[cat] then return id end end
+        return ids[1]
+    end
+    return {
+        { type = "text", label = "OPT_CUSTOM_ADD", settingKey = key,
+          get = function() return "" end,
+          set = function(text) return ns.Bags.AddCustom(cat, text) end },
+        { type = "select", label = "OPT_CUSTOM_ITEMS", settingKey = key,
+          choices = function()
+              local list = {}
+              for _, id in ipairs(S.CustomItems(cat)) do list[#list + 1] = { value = id, label = ns.Bags.ItemName(id) } end
+              return list
+          end,
+          get = current,
+          set = function(id) picked[cat] = id end },
+        { type = "buttons", buttons = {
+            { label = "OPT_CUSTOM_REMOVE", width = 120, onClick = function()
+                local id = current()
+                if id then ns.Bags.RemoveCustom(cat, id); picked[cat] = nil; ns.RefreshOptions() end
+            end },
+        } },
+    }
+end
+
 local function categoriesTab()
     local items = {
         { type = "tab", label = "TAB_CATEGORIES", icon = "IconConsumables" },
@@ -145,6 +175,7 @@ local function categoriesTab()
               get = function() return S.Position(cat) end,
               set = function(v) S.MoveTo(cat, v); ns.RefreshOptions() end },
         })
+        if cat:find("^custom") then add(items, customRows(cat)) end
     end
     return items
 end
@@ -160,8 +191,10 @@ end
 
 -- Dragging the bar changes x and y: show them in an open window.
 local POSITION = { x = true, y = true, locked = true, point = true }
+-- Names of custom items the client loads later.
+ns.On("GET_ITEM_INFO_RECEIVED", function() if ns.Window and ns.Window.IsShown() then ns.RefreshOptions() end end)
 S.OnChange(function(key)
-    if (key == nil or POSITION[key]) and ns.Window and ns.Window.IsShown() then ns.RefreshOptions() end
+    if (key == nil or POSITION[key] or (key and key:find("^items_"))) and ns.Window and ns.Window.IsShown() then ns.RefreshOptions() end
 end)
 
 ns.On("PLAYER_LOGIN", function() ns.BuildOptions(ns.OptionsSpec()) end)
