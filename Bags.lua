@@ -99,7 +99,7 @@ function Bags.Scan()
     return byCat
 end
 
--- An item ID from a link, an ID, or a name. The client only knows the names of
+-- An item ID from an ID, a name, or a link (pasted). The client only knows the names of
 -- items it has loaded: shortcut: a name works for items in the bags (or cached), else the ID is needed.
 function Bags.Resolve(text)
     text = tostring(text or ""):match("^%s*(.-)%s*$")
@@ -126,8 +126,9 @@ function Bags.AddCustom(cat, text)
     local ids = ns.Settings.CustomItems(cat)
     for _, have in ipairs(ids) do if have == id then return true end end
     ids[#ids + 1] = id
-    ns.Settings.SetCustomItems(cat, ids)
+    -- Switch on first: the items change is what refreshes the options window.
     if not ns.Settings.Get("show_" .. cat) then ns.Settings.Set("show_" .. cat, true) end
+    ns.Settings.SetCustomItems(cat, ids)
     return true
 end
 
@@ -138,10 +139,12 @@ function Bags.RemoveCustom(cat, id)
     end
 end
 
--- The name to show for an item; asks the client to load one it does not know yet.
+-- The name to show for an item; asks the client once to load one it does not know yet.
+local requested = {}
 function Bags.ItemName(id)
     local name = C_Item.GetItemInfo(id)
     if name then return name end
-    if C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
+    if not requested[id] and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
+    requested[id] = true
     return "item:" .. id
 end

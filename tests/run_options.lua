@@ -40,6 +40,31 @@ pos.set(1)
 M.check("moved by position row", S.Order()[1], "scrolls")
 M.check("position row reads", pos.get(), 1)
 
+-- A custom slot's rows: add through the text row, names in the list, Remove the picked one or else the first.
+local add, list, remove
+for _, opt in ipairs(spec) do
+    if opt.settingKey == "items_custom1" then
+        if opt.type == "text" then add = opt elseif opt.type == "select" then list = opt end
+    end
+    if opt.type == "buttons" and opt.buttons[1].label == "OPT_CUSTOM_REMOVE" and not remove then remove = opt.buttons[1] end
+end
+M.items[4390] = { name = "Iron Grenade", classID = 7, icon = 1 }
+M.items[8932] = { name = "Alterac Swiss", icon = 2 }
+M.bags[4390] = 1
+M.check("custom add by name", add.set("iron grenade"), true)
+M.check("custom add by ID", add.set("8932"), true)
+M.check("custom add switches on", S.Get("show_custom1"), true)
+M.check("custom add field stays empty", add.get(), "")
+local names = {}
+for _, c in ipairs(list.choices()) do names[#names + 1] = c.label end
+M.check("custom list shows names", table.concat(names, ","), "Iron Grenade,Alterac Swiss")
+M.check("custom list shows the first", list.get(), 4390)
+list.set(8932)
+remove.onClick()
+M.check("custom remove picked", S.Get("items_custom1"), "4390")
+remove.onClick()
+M.check("custom remove first when none picked", S.Get("items_custom1"), "")
+
 -- Every label key exists in English.
 local bad = {}
 for _, opt in ipairs(spec) do

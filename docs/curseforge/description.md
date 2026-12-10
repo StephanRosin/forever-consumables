@@ -32,7 +32,7 @@ A consumables bar for **WoW: Forever**. One button per category shows the item i
 - Fire, Frost, Nature, Shadow, Arcane and Holy Protection, Free Action, Living Action, Restorative, Purification.
 - Scrolls of every stat and rank, every bandage. Forever's mage scrolls that need Comprehension show for mages only.
 - **Hearthstone**, and Astral Recall for shamans (right click to pick it).
-- **Three custom buttons** (Categories page): add any item by name, item ID or link, and remove it again from a list of names. Each item keeps its usual button too, and each custom button has its own keybinding. A name is found when the item is in your bags; otherwise enter its item ID.
+- **Three custom buttons** (Categories page): add any item by name or item ID, and remove it again from a list of names. Each item keeps its usual button too, and each custom button has its own keybinding. A name is found when the item is in your bags; otherwise enter its item ID.
 
 ## Collapse it
 - A small **+/–** tab at the start of the bar folds it away to just that tab and opens it again, **also in combat**. Remembered per character.
