@@ -50,7 +50,7 @@ A consumables bar for **WoW: Forever**. One button per category shows the item i
 - **Masque** support (optional): skin the buttons under Masque's group "Forever Consumables". The count keeps its own settings.
 
 ## Options and profiles
-- Its own options window in the style of Forever Unit Frames, opened with `/fcon`, the minimap button or Blizzard's addon compartment.
+- Its own options window in the golden Forever style (ornate frame, icons on every page and section), opened with `/fcon`, the minimap button or Blizzard's addon compartment.
 - **Profiles** shared across characters (save as, switch, delete), **export and import** as text. The chosen items and the collapsed state stay with each character.
 
 ## Notes
