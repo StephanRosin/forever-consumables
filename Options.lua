@@ -32,15 +32,15 @@ local function color(key, label) return bind(key, { type = "color", label = labe
 
 local function generalTab()
     return {
-        { type = "tab", label = "TAB_GENERAL" },
-        { type = "header", label = "OPT_POSITION" },
+        { type = "tab", label = "TAB_GENERAL", icon = "IconGeneral" },
+        { type = "header", label = "OPT_POSITION", icon = "IconPosition" },
         check("locked", "OPT_LOCKED"),
         select("point", "OPT_POINT", "POINT_"),
         slider("x", "OPT_X", "px"),
         slider("y", "OPT_Y", "px"),
-        { type = "header", label = "OPT_MINIMAP" },
+        { type = "header", label = "OPT_MINIMAP", icon = "IconMinimap" },
         check("minimapShow", "OPT_MINIMAP_SHOW"),
-        { type = "header", label = "OPT_PROFILE" },
+        { type = "header", label = "OPT_PROFILE", icon = "IconProfiles" },
         { type = "select", label = "OPT_PROFILE_ACTIVE",
           choices = function()
               local list = {}
@@ -63,8 +63,8 @@ end
 
 local function barTab()
     return {
-        { type = "tab", label = "TAB_BAR" },
-        { type = "header", label = "OPT_LAYOUT" },
+        { type = "tab", label = "TAB_BAR", icon = "IconBars" },
+        { type = "header", label = "OPT_LAYOUT", icon = "IconLayout" },
         select("orientation", "OPT_ORIENTATION", "ORIENT_"),
         slider("perRow", "OPT_PER_ROW"),
         select("growX", "OPT_GROW_X", "GROW_"),
@@ -73,12 +73,12 @@ local function barTab()
         slider("size", "OPT_SIZE", "px"),
         slider("spacing", "OPT_SPACING", "px"),
         slider("scale", "OPT_SCALE", "%", 5),
-        { type = "header", label = "OPT_POSITION" },
+        { type = "header", label = "OPT_POSITION", icon = "IconPosition" },
         check("locked", "OPT_LOCKED"),
         select("point", "OPT_POINT", "POINT_"),
         slider("x", "OPT_X", "px"),
         slider("y", "OPT_Y", "px"),
-        { type = "header", label = "OPT_BORDER" },
+        { type = "header", label = "OPT_BORDER", icon = "IconBorder" },
         check("borderShow", "OPT_BORDER_SHOW"),
         slider("borderSize", "OPT_BORDER_SIZE", "px"),
         color("borderColor", "OPT_BORDER_COLOR"),
@@ -89,14 +89,14 @@ end
 
 local function visibilityTab()
     return {
-        { type = "tab", label = "TAB_VISIBILITY" },
-        { type = "header", label = "OPT_WHEN" },
+        { type = "tab", label = "TAB_VISIBILITY", icon = "IconDisplay" },
+        { type = "header", label = "OPT_WHEN", icon = "IconDisplay" },
         select("visMode", "OPT_VIS_MODE", "VIS_"),
         check("visInstance", "OPT_VIS_INSTANCE"),
         check("visGroup", "OPT_VIS_GROUP"),
         check("visHideDead", "OPT_VIS_DEAD"),
         check("visHideTaxi", "OPT_VIS_TAXI"),
-        { type = "header", label = "OPT_OPACITY" },
+        { type = "header", label = "OPT_OPACITY", icon = "IconOpacity" },
         slider("alphaNoCombat", "OPT_ALPHA_NOCOMBAT", "%", 5),
         slider("alphaCombat", "OPT_ALPHA_COMBAT", "%", 5),
         check("fadeMouseover", "OPT_FADE_MOUSEOVER"),
@@ -105,8 +105,8 @@ end
 
 local function displayTab()
     return {
-        { type = "tab", label = "TAB_DISPLAY" },
-        { type = "header", label = "OPT_COUNT" },
+        { type = "tab", label = "TAB_DISPLAY", icon = "IconNumbers" },
+        { type = "header", label = "OPT_COUNT", icon = "IconNumbers" },
         bind("countFont", { type = "select", label = "OPT_FONT", choices = function()
             local list = {}
             for _, f in ipairs(ns.Media.Fonts()) do
@@ -120,7 +120,7 @@ local function displayTab()
         select("countPoint", "OPT_COUNT_POINT", "POINT_"),
         slider("countX", "OPT_X", "px"),
         slider("countY", "OPT_Y", "px"),
-        { type = "header", label = "OPT_CHOOSING" },
+        { type = "header", label = "OPT_CHOOSING", icon = "IconSearch" },
         select("arrowMode", "OPT_ARROW", "ARROW_"),
         check("tooltip", "OPT_TOOLTIP"),
         check("showKeybind", "OPT_SHOW_KEYBIND"),
@@ -132,14 +132,14 @@ end
 
 local function categoriesTab()
     local items = {
-        { type = "tab", label = "TAB_CATEGORIES" },
-        { type = "header", label = "OPT_CATEGORIES" },
+        { type = "tab", label = "TAB_CATEGORIES", icon = "IconConsumables" },
+        { type = "header", label = "OPT_CATEGORIES", icon = "IconConsumables" },
         check("hideEmpty", "OPT_HIDE_EMPTY"),
     }
     for _, cat in ipairs(S.CATEGORIES) do
         local up = cat:upper()
         add(items, {
-            { type = "header", label = "CAT_" .. up },
+            { type = "header", label = "CAT_" .. up, icon = ns.Bar.ICONS[cat] },
             check("show_" .. cat, "OPT_CAT_SHOW"),
             { label = "OPT_CAT_POSITION", min = 1, max = #S.CATEGORIES, step = 1, settingKey = "order", cat = cat,
               get = function() return S.Position(cat) end,

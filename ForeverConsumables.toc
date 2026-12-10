@@ -33,6 +33,7 @@ Visibility.lua
 Layout.lua
 Bar.lua
 Picker.lua
+Options\GoldArt.lua
 Options\Style.lua
 Options\Widgets.lua
 OptionsPanel.lua
