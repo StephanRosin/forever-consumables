@@ -26,9 +26,9 @@ A consumables bar for **WoW: Forever**. One button per category shows the item i
 ## What counts as what
 - Healing potions, Whipper Root Tuber, Major Rejuvenation Potion.
 - Healthstones get their own button: their cooldown is separate, so you can use one right after a potion.
-- Mana potions, mana gems, Night Dragon's Breath, Dark and Demonic Runes.
+- Mana potions, mana gems, Night Dragon's Breath, Dark and Demonic Runes. Runes have a cooldown of their own: an optional **Runes button** (off by default, Categories page) takes them out of Mana.
 - Rage, Swiftness, Invisibility, Limited Invulnerability, Magic Resistance potions, Thistle Tea, and **Forever's new potions** (Frenzy, Spellblasting, Mender's, ...): any potion that is not healing, mana or protection lands in **Potions**, so new ones show up without an update.
-- Flasks, elixirs, Juju, Zanza, the Blasted Lands buffs, Winterfall Firewater. Elixirs stack, so an optional **second elixir button** (off by default, Categories page) uses a different elixir than the first.
+- Flasks, elixirs, Juju, Zanza, the Blasted Lands buffs, Winterfall Firewater. Elixirs stack, so an optional **second elixir button** (off by default, Categories page) uses a different elixir than the first. An optional **Juju button** (off by default) takes the Jujus out of Elixirs.
 - Fire, Frost, Nature, Shadow, Arcane and Holy Protection, Free Action, Living Action, Restorative, Purification.
 - Scrolls of every stat and rank, every bandage. Forever's mage scrolls that need Comprehension show for mages only.
 - **Hearthstone**, and Astral Recall for shamans (right click to pick it).

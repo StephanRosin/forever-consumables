@@ -11,8 +11,10 @@ M.items = {
     [21023] = { name = "Dirge's Chops", spell = "Food", minLevel = 55, itemLevel = 65, icon = 6 },
     [8079] = { name = "Conjured Crystal Water", spell = "Drink", minLevel = 55, itemLevel = 65, icon = 7 },
     [8766] = { name = "Morning Glory Dew", spell = "Drink", minLevel = 45, itemLevel = 55, icon = 8 },
+    [20520] = { name = "Dark Rune", minLevel = 0, itemLevel = 1, icon = 9 },
+    [12451] = { name = "Juju Power", minLevel = 0, itemLevel = 1, icon = 10 },
 }
-M.bags = { [118] = 4, [929] = 2, [13446] = 1, [4599] = 10, [21023] = 3, [8079] = 20, [8766] = 5 }
+M.bags = { [118] = 4, [929] = 2, [13446] = 1, [4599] = 10, [21023] = 3, [8079] = 20, [8766] = 5, [20520] = 2, [12451] = 3 }
 local ns = M.LoadAddon()
 local B, C = ns.Bags, ns.Choice
 
@@ -31,6 +33,19 @@ local own = B.Scan()
 M.check("conjured: in its own category", own.conjured[1] and own.conjured[1].id, 8079)
 M.check("conjured: no longer under drink", #own.drink, 1)
 ns.Settings.Set("show_conjured", false)
+
+M.check("runes under mana by default", scan.mana[1] and scan.mana[1].id, 20520)
+M.check("juju under elixirs by default", scan.elixirs[1] and scan.elixirs[1].id, 12451)
+M.check("runes and juju buttons off by default", #scan.runes + #scan.juju, 0)
+ns.Settings.Set("show_runes", true)
+ns.Settings.Set("show_juju", true)
+own = B.Scan()
+M.check("runes: own button", own.runes[1] and own.runes[1].id, 20520)
+M.check("runes: no longer under mana", #own.mana, 0)
+M.check("juju: own button", own.juju[1] and own.juju[1].id, 12451)
+M.check("juju: no longer under elixirs", #own.elixirs, 0)
+ns.Settings.Set("show_runes", false)
+ns.Settings.Set("show_juju", false)
 
 M.check("hearthstone own category", #scan.hearthstone, 0)
 M.check("unknown spell not listed", #scan.other, 0)

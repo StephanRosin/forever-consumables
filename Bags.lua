@@ -44,6 +44,9 @@ function Bags.Scan()
                     for _, cat in ipairs(cats) do
                         -- Conjured food and water (also both at once) stand once in their own category.
                         if conjured and (cat == "food" or cat == "drink") then cat = "conjured" end
+                        -- Runes and Juju keep their old place until their own button is on.
+                        if cat == "runes" and not ns.Settings.Get("show_runes") then cat = "mana" end
+                        if cat == "juju" and not ns.Settings.Get("show_juju") then cat = "elixirs" end
                         if byCat[cat][#byCat[cat]] ~= entry then table.insert(byCat[cat], entry) end
                     end
                 end

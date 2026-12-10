@@ -10,8 +10,10 @@ local ADDON, ns = ...
 local Settings = {}
 ns.Settings = Settings
 
-Settings.CATEGORIES = { "food", "drink", "conjured", "healing", "healthstone", "mana", "potions", "flasks", "elixirs", "elixirs2", "protection",
+Settings.CATEGORIES = { "food", "drink", "conjured", "healing", "healthstone", "mana", "runes", "potions", "flasks", "elixirs", "elixirs2", "juju", "protection",
     "scrolls", "bandages", "weapon", "quest", "trinket1", "trinket2", "hearthstone", "other" }
+-- Off by default, so nothing moves for players already using the bar.
+Settings.OPTIONAL = { conjured = true, elixirs2 = true, runes = true, juju = true }
 Settings.POINTS = { "TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT", "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" }
 
 local DEFS = {
@@ -67,7 +69,7 @@ for _, cat in ipairs(Settings.CATEGORIES) do
     -- Conjured food and water leave Food and Drink only once switched on: off for everyone already playing.
     -- The trinket slots and the second elixir button are optional too.
     DEFS[#DEFS + 1] = { key = "show_" .. cat, type = "bool",
-        default = cat ~= "conjured" and cat ~= "elixirs2" and not cat:find("^trinket") }
+        default = not Settings.OPTIONAL[cat] and not cat:find("^trinket") }
 end
 
 local byKey = {}
