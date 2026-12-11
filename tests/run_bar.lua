@@ -35,6 +35,12 @@ M.check("order: food first", select(4, Bar.ButtonOf("food"):GetPoint()), 3)
 M.Click(heal, "LeftButton", true)
 M.Click(heal, "LeftButton", false)
 M.check("left click uses once", #M.used, 1)
+-- A use flashes the icon once for its down and up click (key or mouse).
+M.check("used: flashed once", heal.flashAnim._played, 1)
+heal.flashAnim:Stop()
+M.Click(heal, "LeftButton", true)
+M.check("next use: flashes again", heal.flashAnim._played, 2)
+heal.flashAnim:Stop()
 M.check("used the potion", M.used[1], "item:13446")
 
 local weapon = Bar.ButtonOf("weapon")

@@ -81,6 +81,17 @@ local function applySkin(b, size)
     b.skinnedSize = size
 end
 
+-- The flash on a use: from FLASH_ALPHA to nothing in FLASH_TIME seconds.
+Bar.FLASH_ALPHA = 0.6
+Bar.FLASH_TIME = 0.35
+
+-- A press comes as a down and an up click (both registered): one flash for
+-- both, the second finds it still playing. Nothing to use, no flash.
+function Bar.Flash(b)
+    if not b:GetAttribute("item") or b.flashAnim:IsPlaying() then return end
+    b.flashAnim:Play()
+end
+
 local function newButton(cat)
     local b = CreateFrame("Button", "ForeverConsumablesButton_" .. cat, Bar.bar, "SecureActionButtonTemplate")
     b.cat = cat
@@ -97,6 +108,18 @@ local function newButton(cat)
     b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     b.cooldown = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
     b.cooldown:SetAllPoints(b)
+    -- A use (click or key) lights the icon up and lets it fade: the bar's
+    -- own answer that the press arrived. Plain textures, fine in combat.
+    b.flash = b:CreateTexture(nil, "OVERLAY")
+    b.flash:SetAllPoints(b)
+    b.flash:SetColorTexture(1, 1, 1)
+    b.flash:SetBlendMode("ADD")
+    b.flash:SetAlpha(0)
+    b.flashAnim = b.flash:CreateAnimationGroup()
+    local fade = b.flashAnim:CreateAnimation("Alpha")
+    fade:SetFromAlpha(Bar.FLASH_ALPHA)
+    fade:SetToAlpha(0)
+    fade:SetDuration(Bar.FLASH_TIME)
     b.count = b:CreateFontString(nil, "OVERLAY")
     b.hotkey = b:CreateFontString(nil, "OVERLAY")
     b.hotkey:SetPoint("TOPLEFT", b, "TOPLEFT", 2, -2)
@@ -111,8 +134,10 @@ local function newButton(cat)
         if not InCombatLockdown() and Bar.onPick then Bar.onPick(self, cat) end
     end)
     b:SetScript("PostClick", function(self, mouse, down)
-        if down or mouse ~= "RightButton" or IsModifierKeyDown() then return end
-        if S.Get("arrowMode") == "RIGHTCLICK" and not InCombatLockdown() and Bar.onPick then Bar.onPick(self, cat) end
+        local picks = mouse == "RightButton" and not IsModifierKeyDown() and S.Get("arrowMode") == "RIGHTCLICK"
+        if not picks then Bar.Flash(self) end
+        if down or not picks then return end
+        if not InCombatLockdown() and Bar.onPick then Bar.onPick(self, cat) end
     end)
     b:SetScript("OnEnter", function(self) if Bar.onEnter then Bar.onEnter(self) end end)
     b:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
