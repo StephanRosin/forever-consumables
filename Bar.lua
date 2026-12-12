@@ -32,6 +32,7 @@ Bar.ICONS = {
     custom3 = "Interface\\Icons\\INV_Misc_Bag_10",
 }
 local MAIN_HAND_SLOT, OFF_HAND_SLOT = 16, 17
+Bar.MAIN_HAND_SLOT, Bar.OFF_HAND_SLOT = MAIN_HAND_SLOT, OFF_HAND_SLOT   -- the picker's rows aim the same way
 local TOGGLE_OPEN = "Interface\\Buttons\\UI-MinusButton-Up"
 local TOGGLE_CLOSED = "Interface\\Buttons\\UI-PlusButton-Up"
 local ARROW_ATLAS = { RIGHT = "friendslist-categorybutton-arrow-right", BELOW = "friendslist-categorybutton-arrow-down" }
