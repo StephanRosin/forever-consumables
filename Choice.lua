@@ -50,18 +50,38 @@ function Choice.BestHearthstone(list)
     if not hearthstone then return astral end
 
     local cd = C_Spell.GetSpellCooldown(astral.id)
-    local astralRemaining = 0
+	local astralRemaining = 0
 
-    if cd and not cd.isOnGCD then
-        astralRemaining = math.max(
-            0, cd.startTime + cd.duration - GetTime()
-        )
-    end
+	-- Defer selection while cooldown values are restricted.
+	if not cd then return nil end
 
-    local start, duration = C_Container.GetItemCooldown(hearthstone.id)
-    local hearthRemaining = math.max(
-        0, (start or 0) + (duration or 0) - GetTime()
-    )
+	if issecretvalue and (
+		issecretvalue(cd.startTime) or
+		issecretvalue(cd.duration) or
+		issecretvalue(cd.isOnGCD)
+	) then
+		return nil
+	end
+
+	if not cd.isOnGCD then
+		astralRemaining = math.max(
+			0, cd.startTime + cd.duration - GetTime()
+		)
+	end
+
+	local start, duration = C_Container.GetItemCooldown(hearthstone.id)
+
+	-- Item cooldown values may also be restricted.
+	if issecretvalue and (
+		issecretvalue(start) or
+		issecretvalue(duration)
+	) then
+		return nil
+	end
+
+	local hearthRemaining = math.max(
+		0, (start or 0) + (duration or 0) - GetTime()
+	)
 
     if astralRemaining == 0 then return astral end
     if hearthRemaining == 0 then return hearthstone end
