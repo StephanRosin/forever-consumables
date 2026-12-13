@@ -18,6 +18,7 @@ A consumables bar for **WoW: Forever**. One button per category shows the item i
 
 ## Choose the item
 - A **right click** on a button lists every item of that category in your bags, with its count. Pick one, and the button uses it from now on.
+- Want a different item just this once? **Right-click it in the list** to use it right away. The button keeps what it had.
 - Or leave it on **"Automatic (best)"**: the best item you can use at your level is taken: conjured food, water, mana gems and healthstones first (they vanish otherwise), then the highest level. Buff food is never eaten automatically, only when you choose it.
 - Two options change the automatic choice: **use the worst item first**, and **always use conjured items first** (on by default; turn it off and mage water competes by level like any other drink).
 - Run out of your chosen item and the button falls back to the best one; restock and your choice is back.
@@ -26,12 +27,13 @@ A consumables bar for **WoW: Forever**. One button per category shows the item i
 ## What counts as what
 - Healing potions, Whipper Root Tuber, Major Rejuvenation Potion.
 - Healthstones get their own button: their cooldown is separate, so you can use one right after a potion.
-- Mana potions, mana gems, Night Dragon's Breath, Dark and Demonic Runes.
+- Mana potions, mana gems, Night Dragon's Breath, Dark and Demonic Runes. Runes have a cooldown of their own: an optional **Runes button** (off by default, Categories page) takes them out of Mana.
 - Rage, Swiftness, Invisibility, Limited Invulnerability, Magic Resistance potions, Thistle Tea, and **Forever's new potions** (Frenzy, Spellblasting, Mender's, ...): any potion that is not healing, mana or protection lands in **Potions**, so new ones show up without an update.
-- Flasks, elixirs, Juju, Zanza, the Blasted Lands buffs, Winterfall Firewater. Elixirs stack, so an optional **second elixir button** (off by default, Categories page) uses a different elixir than the first.
+- Flasks, elixirs, Juju, Zanza, the Blasted Lands buffs, Winterfall Firewater. Elixirs stack, so an optional **second elixir button** (off by default, Categories page) uses a different elixir than the first. An optional **Juju button** (off by default) takes the Jujus out of Elixirs.
 - Fire, Frost, Nature, Shadow, Arcane and Holy Protection, Free Action, Living Action, Restorative, Purification.
 - Scrolls of every stat and rank, every bandage. Forever's mage scrolls that need Comprehension show for mages only.
 - **Hearthstone**, and Astral Recall for shamans (right click to pick it).
+- **Three custom buttons** (Categories page): add any item by name or item ID, and remove it again from a list of names. Each item keeps its usual button too, and each custom button has its own keybinding. A name is found when the item is in your bags; otherwise enter its item ID.
 
 ## Collapse it
 - A small **+/–** tab at the start of the bar folds it away to just that tab and opens it again, **also in combat**. Remembered per character.
@@ -50,7 +52,7 @@ A consumables bar for **WoW: Forever**. One button per category shows the item i
 - **Masque** support (optional): skin the buttons under Masque's group "Forever Consumables". The count keeps its own settings.
 
 ## Options and profiles
-- Its own options window in the style of Forever Unit Frames, opened with `/fcon`, the minimap button or Blizzard's addon compartment.
+- Its own options window in the golden Forever style (ornate frame, icons on every page and section), opened with `/fcon`, the minimap button or Blizzard's addon compartment.
 - **Profiles** shared across characters (save as, switch, delete), **export and import** as text. The chosen items and the collapsed state stay with each character.
 
 ## Notes

@@ -35,6 +35,12 @@ M.check("order: food first", select(4, Bar.ButtonOf("food"):GetPoint()), 3)
 M.Click(heal, "LeftButton", true)
 M.Click(heal, "LeftButton", false)
 M.check("left click uses once", #M.used, 1)
+-- A use flashes the icon once for its down and up click (key or mouse).
+M.check("used: flashed once", heal.flashAnim._played, 1)
+heal.flashAnim:Stop()
+M.Click(heal, "LeftButton", true)
+M.check("next use: flashes again", heal.flashAnim._played, 2)
+heal.flashAnim:Stop()
 M.check("used the potion", M.used[1], "item:13446")
 
 local weapon = Bar.ButtonOf("weapon")
@@ -68,6 +74,14 @@ M.check("astral recall alone", Bar.ButtonOf("hearthstone"):GetAttribute("spell")
 M.items[6948], M.bags[6948] = { name = "Hearthstone", icon = 11 }, 1
 Bar.Refresh()
 M.check("hearthstone before astral recall", Bar.ButtonOf("hearthstone"):GetAttribute("item"), "item:6948")
+-- In the list a spell row casts on right click.
+Bar.ButtonOf("hearthstone").arrow:GetScript("OnClick")(Bar.ButtonOf("hearthstone").arrow)
+local spellRow
+for _, r in ipairs(ns.Picker.rows()) do if r.entry and r.entry.spell then spellRow = r end end
+M.check("list: spell row casts", spellRow and spellRow:GetAttribute("*type2"), "spell")
+M.check("list: spell id", spellRow and spellRow:GetAttribute("spell"), 556)
+M.check("list: spell row no item", spellRow and spellRow:GetAttribute("item"), nil)
+M.Click(spellRow, "LeftButton", false)
 M.known, M.spells[556], M.items[6948], M.bags[6948] = nil, nil, nil, nil
 
 -- A second elixir button uses another elixir than the first.

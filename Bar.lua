@@ -20,6 +20,7 @@ Bar.ICONS = {
     food = "Interface\\Icons\\INV_Misc_Food_14", drink = "Interface\\Icons\\INV_Drink_07",
     conjured = "Interface\\Icons\\INV_Drink_18",
     healing = "Interface\\Icons\\INV_Potion_54", healthstone = "Interface\\Icons\\INV_Stone_04", mana = "Interface\\Icons\\INV_Potion_76",
+    runes = "Interface\\Icons\\INV_Misc_Rune_04", juju = "Interface\\Icons\\INV_Misc_MonsterScales_11",
     potions = "Interface\\Icons\\INV_Potion_41", flasks = "Interface\\Icons\\INV_Potion_62",
     elixirs = "Interface\\Icons\\INV_Potion_32", elixirs2 = "Interface\\Icons\\INV_Potion_32", protection = "Interface\\Icons\\INV_Potion_16",
     scrolls = "Interface\\Icons\\INV_Scroll_03", bandages = "Interface\\Icons\\INV_Misc_Bandage_15",
@@ -27,8 +28,11 @@ Bar.ICONS = {
     quest = "Interface\\Icons\\INV_Misc_Note_01",
     trinket1 = "Interface\\Icons\\INV_Jewelry_Talisman_07", trinket2 = "Interface\\Icons\\INV_Jewelry_Talisman_07",
     hearthstone = "Interface\\Icons\\INV_Misc_Rune_01", other = "Interface\\Icons\\INV_Misc_QuestionMark",
+    custom1 = "Interface\\Icons\\INV_Misc_Bag_10", custom2 = "Interface\\Icons\\INV_Misc_Bag_10",
+    custom3 = "Interface\\Icons\\INV_Misc_Bag_10",
 }
 local MAIN_HAND_SLOT, OFF_HAND_SLOT = 16, 17
+Bar.MAIN_HAND_SLOT, Bar.OFF_HAND_SLOT = MAIN_HAND_SLOT, OFF_HAND_SLOT   -- the picker's rows aim the same way
 local TOGGLE_OPEN = "Interface\\Buttons\\UI-MinusButton-Up"
 local TOGGLE_CLOSED = "Interface\\Buttons\\UI-PlusButton-Up"
 local ARROW_ATLAS = { RIGHT = "friendslist-categorybutton-arrow-right", BELOW = "friendslist-categorybutton-arrow-down" }
@@ -37,7 +41,7 @@ local ARROW_ICON = 12
 local GREY = { 0.5, 0.5, 0.5, 1 }   -- count text at zero
 local NOT_IN_COMBAT = { food = true, drink = true }   -- eating and drinking need you out of combat
 local NO_MANA = { WARRIOR = true, ROGUE = true, DEATHKNIGHT = true }
-local MANA_ONLY = { drink = true, mana = true }   -- hidden for the classes above
+local MANA_ONLY = { drink = true, mana = true, runes = true }   -- hidden for the classes above
 local buttons = {}      -- cat -> button
 local lastScan = {}     -- cat -> entries
 local dirty = false
@@ -78,6 +82,17 @@ local function applySkin(b, size)
     b.skinnedSize = size
 end
 
+-- The flash on a use: from FLASH_ALPHA to nothing in FLASH_TIME seconds.
+Bar.FLASH_ALPHA = 0.6
+Bar.FLASH_TIME = 0.35
+
+-- A press comes as a down and an up click (both registered): one flash for
+-- both, the second finds it still playing. Nothing to use, no flash.
+function Bar.Flash(b)
+    if not b:GetAttribute("item") or b.flashAnim:IsPlaying() then return end
+    b.flashAnim:Play()
+end
+
 local function newButton(cat)
     local b = CreateFrame("Button", "ForeverConsumablesButton_" .. cat, Bar.bar, "SecureActionButtonTemplate")
     b.cat = cat
@@ -94,6 +109,18 @@ local function newButton(cat)
     b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     b.cooldown = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
     b.cooldown:SetAllPoints(b)
+    -- A use (click or key) lights the icon up and lets it fade: the bar's
+    -- own answer that the press arrived. Plain textures, fine in combat.
+    b.flash = b:CreateTexture(nil, "OVERLAY")
+    b.flash:SetAllPoints(b)
+    b.flash:SetColorTexture(1, 1, 1)
+    b.flash:SetBlendMode("ADD")
+    b.flash:SetAlpha(0)
+    b.flashAnim = b.flash:CreateAnimationGroup()
+    local fade = b.flashAnim:CreateAnimation("Alpha")
+    fade:SetFromAlpha(Bar.FLASH_ALPHA)
+    fade:SetToAlpha(0)
+    fade:SetDuration(Bar.FLASH_TIME)
     b.count = b:CreateFontString(nil, "OVERLAY")
     b.hotkey = b:CreateFontString(nil, "OVERLAY")
     b.hotkey:SetPoint("TOPLEFT", b, "TOPLEFT", 2, -2)
@@ -108,8 +135,10 @@ local function newButton(cat)
         if not InCombatLockdown() and Bar.onPick then Bar.onPick(self, cat) end
     end)
     b:SetScript("PostClick", function(self, mouse, down)
-        if down or mouse ~= "RightButton" or IsModifierKeyDown() then return end
-        if S.Get("arrowMode") == "RIGHTCLICK" and not InCombatLockdown() and Bar.onPick then Bar.onPick(self, cat) end
+        local picks = mouse == "RightButton" and not IsModifierKeyDown() and S.Get("arrowMode") == "RIGHTCLICK"
+        if not picks then Bar.Flash(self) end
+        if down or not picks then return end
+        if not InCombatLockdown() and Bar.onPick then Bar.onPick(self, cat) end
     end)
     b:SetScript("OnEnter", function(self) if Bar.onEnter then Bar.onEnter(self) end end)
     b:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)

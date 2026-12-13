@@ -22,11 +22,13 @@ Items.LISTS = {
         2455, 3385, 3827, 6149, 13443, 13444,       -- Minor .. Major Mana Potion
         5514, 5513, 8007, 8008,                     -- Mana Agate, Jade, Citrine, Ruby
         11952,                                      -- Night Dragon's Breath (Felwood)
-        20520, 12662,                               -- Dark Rune, Demonic Rune
         18253, 9144,
         -- shortcut: health+mana potions only by ID, new (crafted) ones need an entry here.
         274935,                                     -- Tessa's Tonic (Forever quest reward, health and mana)
     },
+    -- Own cooldowns: with their switch on they get a button each, off they stay under mana and elixirs (Bags.lua).
+    runes = { 20520, 12662 },                       -- Dark Rune, Demonic Rune
+    juju = { 12450, 12451, 12455, 12457, 12458, 12459, 12460 }, -- Juju Flurry, Power, Ember, Chill, Guile, Escape, Might
     potions = {
         5631, 5633, 13442,                          -- Rage, Great Rage, Mighty Rage Potion
         2459, 3823, 9172,                           -- Swiftness, Lesser Invisibility, Invisibility
@@ -36,7 +38,6 @@ Items.LISTS = {
     },
     flasks = { 13510, 13511, 13512, 13513, 13506 }, -- Titans, Distilled Wisdom, Supreme Power, Chromatic Resistance, Petrification
     elixirs = {
-        12450, 12451, 12455, 12457, 12458, 12459, 12460, -- Juju Flurry, Power, Ember, Chill, Guile, Escape, Might
         20079, 20080, 20081,                        -- Spirit of Zanza, Sheen of Zanza, Swiftness of Zanza
         8410, 8411, 8412, 8423, 8424,               -- R.O.I.D.S., Lung Juice, Ground Scorpok Assay, Cerebral Cortex, Gizzard Gum
         12820,                                      -- Winterfall Firewater

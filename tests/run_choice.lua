@@ -11,8 +11,12 @@ M.items = {
     [21023] = { name = "Dirge's Chops", spell = "Food", minLevel = 55, itemLevel = 65, icon = 6 },
     [8079] = { name = "Conjured Crystal Water", spell = "Drink", minLevel = 55, itemLevel = 65, icon = 7 },
     [8766] = { name = "Morning Glory Dew", spell = "Drink", minLevel = 45, itemLevel = 55, icon = 8 },
+    [20520] = { name = "Dark Rune", minLevel = 0, itemLevel = 1, icon = 9 },
+    [12451] = { name = "Juju Power", minLevel = 0, itemLevel = 1, icon = 10 },
+    [4390] = { name = "Iron Grenade", classID = 7, minLevel = 0, itemLevel = 1, icon = 11 },   -- no category of its own
+    [9999] = { name = "Far Away Thing", classID = 7, icon = 12 },                              -- known, not in the bags
 }
-M.bags = { [118] = 4, [929] = 2, [13446] = 1, [4599] = 10, [21023] = 3, [8079] = 20, [8766] = 5 }
+M.bags = { [118] = 4, [929] = 2, [13446] = 1, [4599] = 10, [21023] = 3, [8079] = 20, [8766] = 5, [20520] = 2, [12451] = 3, [4390] = 6 }
 local ns = M.LoadAddon()
 local B, C = ns.Bags, ns.Choice
 
@@ -31,6 +35,19 @@ local own = B.Scan()
 M.check("conjured: in its own category", own.conjured[1] and own.conjured[1].id, 8079)
 M.check("conjured: no longer under drink", #own.drink, 1)
 ns.Settings.Set("show_conjured", false)
+
+M.check("runes under mana by default", scan.mana[1] and scan.mana[1].id, 20520)
+M.check("juju under elixirs by default", scan.elixirs[1] and scan.elixirs[1].id, 12451)
+M.check("runes and juju buttons off by default", #scan.runes + #scan.juju, 0)
+ns.Settings.Set("show_runes", true)
+ns.Settings.Set("show_juju", true)
+own = B.Scan()
+M.check("runes: own button", own.runes[1] and own.runes[1].id, 20520)
+M.check("runes: no longer under mana", #own.mana, 0)
+M.check("juju: own button", own.juju[1] and own.juju[1].id, 12451)
+M.check("juju: no longer under elixirs", #own.elixirs, 0)
+ns.Settings.Set("show_runes", false)
+ns.Settings.Set("show_juju", false)
 
 M.check("hearthstone own category", #scan.hearthstone, 0)
 M.check("unknown spell not listed", #scan.other, 0)
@@ -114,5 +131,32 @@ M.check("stored per character", ns.CharDB().choice.healing, 118)
 M.check("get", C.Get("healing"), 118)
 C.Set("healing", nil)
 M.check("back to automatic", C.Get("healing"), nil)
+
+-- Custom slots: any item, added by name, ID or link, shown under its own category too.
+local S = ns.Settings
+local printed = {}
+ns.Print = function(msg) printed[#printed + 1] = msg end
+M.check("custom off by default", S.Get("show_custom1"), false)
+M.check("grenade in no category", B.Scan().custom1[1], nil)
+M.check("add by name, any case", B.AddCustom("custom1", "  iron GRENADE "), true)
+M.check("adding switches the slot on", S.Get("show_custom1"), true)
+M.check("add by link", B.AddCustom("custom1", "|cffffffff|Hitem:12451::::|h[Juju Power]|h|r"), true)
+M.check("add by ID", B.AddCustom("custom1", "9999"), true)
+M.check("no duplicate", B.AddCustom("custom1", "4390"), true)
+M.check("stored", S.Get("items_custom1"), "4390,12451,9999")
+M.check("unknown name refused", B.AddCustom("custom1", "Nothing Like This"), false)
+M.check("unknown name told", printed[1] ~= nil and printed[1]:find("Nothing Like This", 1, true) ~= nil, true)
+M.check("unknown ID refused", B.AddCustom("custom1", "123456"), false)
+local cs = B.Scan()
+M.check("custom: bag items only", #cs.custom1, 2)
+M.check("custom: grenade", cs.custom1[1].id, 4390)
+M.check("juju keeps its own category", cs.elixirs[1] and cs.elixirs[1].id, 12451)
+M.check("item name for the list", B.ItemName(9999), "Far Away Thing")
+M.check("unknown item shows its ID", B.ItemName(424242), "item:424242")
+B.RemoveCustom("custom1", 12451)
+M.check("removed", S.Get("items_custom1"), "4390,9999")
+S.Set("items_custom1", "4390;x,,abc 9999")
+M.check("junk in imported text dropped", table.concat(S.CustomItems("custom1"), ","), "4390,9999")
+S.Set("items_custom1", "")
 
 M.done()

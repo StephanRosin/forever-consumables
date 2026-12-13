@@ -5,10 +5,12 @@
     <Binding name="CLICK ForeverConsumablesButton_healing:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_healthstone:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_mana:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
+    <Binding name="CLICK ForeverConsumablesButton_runes:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_potions:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_flasks:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_elixirs:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_elixirs2:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
+    <Binding name="CLICK ForeverConsumablesButton_juju:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_protection:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_scrolls:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_bandages:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
@@ -18,4 +20,7 @@
     <Binding name="CLICK ForeverConsumablesButton_trinket2:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_hearthstone:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_other:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
+    <Binding name="CLICK ForeverConsumablesButton_custom1:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
+    <Binding name="CLICK ForeverConsumablesButton_custom2:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
+    <Binding name="CLICK ForeverConsumablesButton_custom3:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
 </Bindings>

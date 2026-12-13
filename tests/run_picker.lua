@@ -13,29 +13,83 @@ M.Fire("PLAYER_LOGIN")
 local Bar, S = ns.Bar, ns.Settings
 local heal = Bar.ButtonOf("healing")
 
-heal.arrow:GetScript("OnClick")(heal.arrow)
-local root = M.menu.root
-M.check("title", root.children[1].text, "Healing")
-M.check("automatic first", root.children[2].text, "Automatic (best)")
-M.check("automatic selected", root.children[2].isSelected(), true)
-M.check("two items", #root.children, 4)
-M.check("item text has count", root.children[3].text:find("Healing Potion (2)", 1, true) ~= nil, true)
-root.children[3].setSelected()
+local P = ns.Picker
+local function open(owner) owner = owner or heal.arrow; owner:GetScript("OnClick")(owner) end
+local function row(i) return P.frame and select(i, unpack(P.rows())) end
+open()
+M.check("flyout shown", P.frame:IsShown(), true)
+M.check("title", P.frame.title:GetText(), "Healing")
+M.check("automatic first", row(1).text:GetText(), "Automatic (best)")
+M.check("automatic selected", row(1).mark:IsShown(), true)
+M.check("two items", #P.rows(), 3)
+M.check("item text has count", row(2).text:GetText(), "Healing Potion (2)")
+M.check("automatic not usable", row(1):GetAttribute("*type2"), nil)
+M.check("item usable", row(2):GetAttribute("*type2"), "item")
+
+-- Right click uses once: the bar keeps its choice.
+M.used = {}
+M.Click(row(2), "RightButton", true)
+M.Click(row(2), "RightButton", false)
+M.check("right click uses the row", M.used[1], "item:929")
+M.check("used once", #M.used, 1)
+M.check("choice unchanged", ns.Choice.Get("healing"), nil)
+M.check("bar unchanged", heal:GetAttribute("item"), "item:13446")
+M.check("closed after use", P.frame:IsShown(), false)
+
+-- Left click chooses and uses nothing.
+open()
+M.used = {}
+M.Click(row(2), "LeftButton", true)
+M.check("down does nothing", P.frame:IsShown(), true)
+M.Click(row(2), "LeftButton", false)
+M.check("left click: nothing used", #M.used, 0)
 M.check("chosen stored", ns.Choice.Get("healing"), 929)
 M.check("button follows", heal:GetAttribute("item"), "item:929")
-M.menu = nil
-heal.arrow:GetScript("OnClick")(heal.arrow)
-M.check("chosen selected", M.menu.root.children[3].isSelected(), true)
-M.check("automatic not selected", M.menu.root.children[2].isSelected(), false)
-M.menu.root.children[2].setSelected()
+M.check("closed after choosing", P.frame:IsShown(), false)
+open()
+M.check("chosen selected", row(2).mark:IsShown(), true)
+M.check("automatic not selected", row(1).mark:IsShown(), false)
+M.Click(row(1), "RightButton", false)
+M.check("right click on automatic keeps it open", P.frame:IsShown(), true)
+M.Click(row(1), "LeftButton", false)
 M.check("back to automatic", heal:GetAttribute("item"), "item:13446")
 
--- No menu in combat.
-M.menu = nil
+-- Opening again from the same owner closes; a click elsewhere closes.
+open()
+open()
+M.check("second open closes", P.frame:IsShown(), false)
+open()
+M.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+M.check("click outside closes", P.frame:IsShown(), false)
+open()
+P.frame._mouseOver = true
+M.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+M.check("click inside keeps it", P.frame:IsShown(), true)
+P.frame._mouseOver = false
+
+-- Combat: closes as it starts (still allowed then), and does not open.
 M.setCombat(true)
-heal.arrow:GetScript("OnClick")(heal.arrow)
-M.check("combat: no menu", M.menu, nil)
+M.check("combat closes", P.frame:IsShown(), false)
+open()
+M.check("combat: no flyout", P.frame:IsShown(), false)
 M.setCombat(false)
+
+-- Weapon rows aim like the bar button: main hand, shift for the off hand.
+M.items[2862] = { name = "Rough Sharpening Stone", icon = 5 }
+M.bags[2862] = 1
+Bar.Refresh()
+local weapon = Bar.ButtonOf("weapon")
+open(weapon.arrow)
+local stone = row(2)
+M.check("stone row usable", stone:GetAttribute("*type2"), "item")
+M.check("stone row: main hand", M.Modified(stone, "target-slot", "", "2"), 16)
+M.check("stone row: shift for off hand", M.Modified(stone, "target-slot", "shift-", "2"), 17)
+open(weapon.arrow)
+open()
+M.check("healing rows have no target", row(2):GetAttribute("target-slot"), nil)
+open()
+M.items[2862], M.bags[2862] = nil, nil
+Bar.Refresh()
 
 -- Right-click mode: right click picks, never uses; modifiers do nothing.
 S.Set("arrowMode", "RIGHTCLICK")
@@ -45,11 +99,12 @@ M.used = {}
 M.Click(heal, "RightButton", true)
 M.Click(heal, "RightButton", false)
 M.check("right click: not used", #M.used, 0)
-M.check("right click: menu", M.menu ~= nil, true)
-M.menu = nil
+M.check("right click: flyout", P.frame:IsShown(), true)
+M.Click(row(2), "RightButton", false)
+M.check("right click in flyout uses", M.used[1], "item:929")
 M.modifier = true
 M.Click(heal, "RightButton", false)
-M.check("shift right: no menu", M.menu, nil)
+M.check("shift right: no flyout", P.frame:IsShown(), false)
 M.modifier = false
 S.Set("arrowMode", "RIGHT")
 M.check("type2 cleared", heal:GetAttribute("*type2"), nil)
@@ -79,10 +134,12 @@ M.check("trinket list: worn + both bag ones", #Bar.ListOf("trinket1"), 3)
 M.check("worn trinket first", Bar.ListOf("trinket1")[1].id, 11)
 M.check("quest item with use", Bar.ListOf("quest")[1] and Bar.ListOf("quest")[1].id, 14)
 M.check("quest item without use left out", #Bar.ListOf("quest"), 1)
-t1.arrow:GetScript("OnClick")(t1.arrow)
-M.check("trinket menu: no automatic", #M.menu.root.children, 4)
-M.check("worn one selected", M.menu.root.children[2].isSelected(), true)
-M.menu.root.children[3].setSelected()
+open(t1.arrow)
+M.check("trinket list: no automatic", #P.rows(), 3)
+M.check("worn one selected", row(1).mark:IsShown(), true)
+M.check("worn one usable by slot", row(1):GetAttribute("item"), "13")
+M.check("bag trinket not usable", row(2):GetAttribute("*type2"), nil)
+M.Click(row(2), "LeftButton", false)
 M.Fire("PLAYER_EQUIPMENT_CHANGED", 13, true)
 M.check("picked trinket worn", M.worn[13], 12)
 M.check("button shows the new one", t1.entry.id, 12)

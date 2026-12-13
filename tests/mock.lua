@@ -110,6 +110,22 @@ local function newWidget(name, template)
         function t:SetDesaturated(v) self._desaturated = v and true or false end
         function t:IsDesaturated() return self._desaturated or false end
         function t:SetTexCoord(...) self._coords = { ... } end
+        function t:SetBlendMode(m) self._blend = m end
+        function t:CreateAnimationGroup()
+            local g = { _anims = {}, _playing = false, _played = 0 }
+            function g:CreateAnimation()
+                local a = {}
+                function a:SetFromAlpha(v) self._from = v end
+                function a:SetToAlpha(v) self._to = v end
+                function a:SetDuration(v) self._duration = v end
+                self._anims[#self._anims + 1] = a
+                return a
+            end
+            function g:Play() self._playing = true; self._played = self._played + 1 end
+            function g:Stop() self._playing = false end
+            function g:IsPlaying() return self._playing end
+            return g
+        end
         return t
     end
     function w:CreateFontString()
