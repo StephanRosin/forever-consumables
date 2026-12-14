@@ -32,7 +32,7 @@ A consumables bar for **WoW: Forever**. One button per category shows the item i
 - Flasks, elixirs, Juju, Zanza, the Blasted Lands buffs, Winterfall Firewater. Elixirs stack, so an optional **second elixir button** (off by default, Categories page) uses a different elixir than the first. An optional **Juju button** (off by default) takes the Jujus out of Elixirs.
 - Fire, Frost, Nature, Shadow, Arcane and Holy Protection, Free Action, Living Action, Restorative, Purification.
 - Scrolls of every stat and rank, every bandage. Forever's mage scrolls that need Comprehension show for mages only.
-- **Hearthstone**, and Astral Recall for shamans (right click to pick it).
+- **Hearthstone**, and Astral Recall for shamans: whichever is ready, Astral Recall first (right click to pick one for good).
 - **Three custom buttons** (Categories page): add any item by name or item ID, and remove it again from a list of names. Each item keeps its usual button too, and each custom button has its own keybinding. A name is found when the item is in your bags; otherwise enter its item ID.
 
 ## Collapse it

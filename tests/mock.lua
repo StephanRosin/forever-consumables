@@ -232,6 +232,8 @@ function IsInInstance()
     return false, "none"
 end
 function GetTime() return M.now or 1000 end
+-- Secret values are tables here (see C_Spell.GetSpellCooldown).
+function issecretvalue(v) return type(v) == "table" end
 NUM_BAG_SLOTS = 4
 
 M.delays = {}
@@ -296,7 +298,12 @@ C_Spell = {
     GetSpellName = function(id) return M.spells[id] end,
     GetSpellTexture = function(id) return M.spells[id] and 900 + id or nil end,
     -- The client's numbers are secret in combat; a table makes any comparison on them throw.
-    GetSpellCooldown = function() return { startTime = {}, duration = {}, isEnabled = true, isActive = false, modRate = {} } end,
+    -- M.cooldowns["spell"..id] = { start, duration } gives plain numbers (out of combat).
+    GetSpellCooldown = function(id)
+        local c = M.cooldowns["spell" .. id]
+        if c then return { startTime = c[1], duration = c[2], isOnGCD = false, isEnabled = true } end
+        return { startTime = {}, duration = {}, isEnabled = true, isActive = false, modRate = {} }
+    end,
     GetSpellCooldownDuration = function(id)
         local c = M.cooldowns["spell" .. id]
         return c and { start = c[1], duration = c[2] } or nil

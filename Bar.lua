@@ -459,39 +459,39 @@ end)
 ns.On("PLAYER_LEVEL_UP", function() C_Timer.After(0.5, Bar.Refresh) end)
 ns.On("PLAYER_EQUIPMENT_CHANGED", function() Bar.Refresh() end)
 
--- Reevaluate the automatic Hearthstone selection on cooldown changes.
-local function refreshAutomaticHearthstone()
+-- The automatic hearthstone choice follows the cooldowns: on their events,
+-- after combat, and once when the next entry comes off cooldown (that
+-- sends no event).
+local hearthTimer = false
+local function refreshHearthstone()
     if InCombatLockdown() or inCombat then return end
-
     local b = buttons.hearthstone
-    if not b or not b:IsShown() then return end
-
-    local best = ns.Choice.Resolve(
-        lastScan.hearthstone or {},
-        ns.Choice.Get("hearthstone"),
-        UnitLevel("player") or 1,
-        false,
-        "hearthstone"
-    )
-
-    if best ~= b.entry then
-        Bar.Refresh()
+    if not b or not b:IsShown() or ns.Choice.Get("hearthstone") then return end
+    local list = lastScan.hearthstone or {}
+    if ns.Choice.Resolve(list, nil, UnitLevel("player") or 1, false, "hearthstone") ~= b.entry then Bar.Refresh() end
+    local soonest
+    for _, e in ipairs(list) do
+        local left = ns.Choice.Remaining(e)
+        if left and left > 0 and (not soonest or left < soonest) then soonest = left end
+    end
+    if soonest and not hearthTimer then
+        hearthTimer = true
+        C_Timer.After(soonest + 0.1, function()
+            hearthTimer = false
+            refreshHearthstone()
+        end)
     end
 end
+Bar.RefreshHearthstone = refreshHearthstone
 
 ns.On("BAG_UPDATE_COOLDOWN", function()
-    refreshAutomaticHearthstone()
+    refreshHearthstone()
     Bar.UpdateDisplay()
 end)
-
 ns.On("SPELL_UPDATE_COOLDOWN", function()
-    refreshAutomaticHearthstone()
+    refreshHearthstone()
     Bar.UpdateDisplay()
 end)
-
--- Cooldown expiration may not generate an event.
-C_Timer.NewTicker(0.5, refreshAutomaticHearthstone)
-
 ns.On("UPDATE_BINDINGS", updateHotkeys)
 ns.On("PLAYER_REGEN_DISABLED", function()
     inCombat = true
@@ -503,7 +503,7 @@ ns.On("PLAYER_REGEN_ENABLED", function()
     if dirty then
         Bar.Refresh()
     else
-        refreshAutomaticHearthstone()
+        refreshHearthstone()
         Bar.UpdateDisplay()
     end
     Bar.ApplyAlpha()

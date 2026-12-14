@@ -6,6 +6,7 @@ item level. Two settings change this: "conjuredFirst" off lets conjured items
 compete by level alone, "autoWorst" takes the lowest level instead of the
 highest. Buff food is never chosen automatically, except with "buffFoodUnfed"
 while you lack Well Fed: then it comes first, plain food is the fallback.
+The hearthstone button takes whatever is ready first (Choice.Readiest).
 -----------------------------------------------------------------------------]]
 
 local ADDON, ns = ...
@@ -34,64 +35,36 @@ function Choice.Best(list, level, buffFirst)
     return best
 end
 
--- Prefer Astral Recall when ready, otherwise use Hearthstone.
-function Choice.BestHearthstone(list)
-    local astral, hearthstone
+-- Seconds until an entry is ready (0: ready, the global cooldown counts as
+-- ready); nil while the client keeps the cooldown secret (in combat).
+local function secret(v) return issecretvalue and issecretvalue(v) end
+function Choice.Remaining(e)
+    local start, duration
+    if e.spell then
+        local cd = C_Spell.GetSpellCooldown(e.id)
+        if not cd or secret(cd.startTime) or secret(cd.duration) or secret(cd.isOnGCD) then return nil end
+        if cd.isOnGCD then return 0 end
+        start, duration = cd.startTime, cd.duration
+    else
+        start, duration = C_Container.GetItemCooldown(e.id)
+        if secret(start) or secret(duration) then return nil end
+    end
+    return math.max(0, (start or 0) + (duration or 0) - GetTime())
+end
 
+-- Hearthstone category (GitHub #2, idea and first version jeremyregnerus):
+-- the entry ready first, a spell (Astral Recall, 15 min) before the
+-- Hearthstone when both are; nil when a cooldown is secret.
+function Choice.Readiest(list)
+    local best, bestLeft
     for _, e in ipairs(list) do
-        if e.spell and e.id == 556 then
-            astral = e
-        elseif not e.spell and e.id == 6948 then
-            hearthstone = e
+        local left = Choice.Remaining(e)
+        if not left then return nil end
+        if not best or left < bestLeft or (left == bestLeft and e.spell and not best.spell) then
+            best, bestLeft = e, left
         end
     end
-
-    if not astral then return hearthstone end
-    if not hearthstone then return astral end
-
-    local cd = C_Spell.GetSpellCooldown(astral.id)
-	local astralRemaining = 0
-
-	-- Defer selection while cooldown values are restricted.
-	if not cd then return nil end
-
-	if issecretvalue and (
-		issecretvalue(cd.startTime) or
-		issecretvalue(cd.duration) or
-		issecretvalue(cd.isOnGCD)
-	) then
-		return nil
-	end
-
-	if not cd.isOnGCD then
-		astralRemaining = math.max(
-			0, cd.startTime + cd.duration - GetTime()
-		)
-	end
-
-	local start, duration = C_Container.GetItemCooldown(hearthstone.id)
-
-	-- Item cooldown values may also be restricted.
-	if issecretvalue and (
-		issecretvalue(start) or
-		issecretvalue(duration)
-	) then
-		return nil
-	end
-
-	local hearthRemaining = math.max(
-		0, (start or 0) + (duration or 0) - GetTime()
-	)
-
-    if astralRemaining == 0 then return astral end
-    if hearthRemaining == 0 then return hearthstone end
-
-    -- Both on cooldown: select whichever is ready first.
-    if astralRemaining <= hearthRemaining then
-        return astral
-    end
-
-    return hearthstone
+    return best
 end
 
 function Choice.Resolve(list, chosenID, level, buffFirst, cat)
@@ -101,7 +74,7 @@ function Choice.Resolve(list, chosenID, level, buffFirst, cat)
         end
     end
     if cat == "hearthstone" then
-        local best = Choice.BestHearthstone(list)
+        local best = Choice.Readiest(list)
         if best then return best, false end
     end
     return Choice.Best(list, level, buffFirst), false
