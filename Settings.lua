@@ -39,7 +39,16 @@ local DEFS = {
     { key = "y", type = "int", min = -2000, max = 2000, default = -200 },
     { key = "locked", type = "bool", default = true },
     { key = "showToggle", type = "bool", default = true },
-    -- Visibility
+    -- Consumables Watcher
+    { key = "watchSolo", type = "bool", default = false },
+    { key = "watchDungeon", type = "bool", default = false },
+    { key = "watchScale", type = "int", min = 60, max = 180, default = 100 },
+    { key = "watchWidth", type = "int", min = 230, max = 540, default = 300 },
+    { key = "watchRow", type = "int", min = 20, max = 44, default = 25 },
+    { key = "watchHidden", type = "text", default = "" },
+    { key = "raidWatch", type = "bool", default = true },
+    { key = "watchRole", type = "enum", values = { "AUTO", "DAMAGER", "TANK", "HEALER" }, default = "AUTO" },
+    -- Bar visibility
     { key = "visMode", type = "enum", values = { "ALWAYS", "COMBAT", "NOCOMBAT", "NEVER" }, default = "ALWAYS" },
     { key = "visInstance", type = "bool", default = false },
     { key = "visGroup", type = "bool", default = false },
@@ -69,6 +78,10 @@ local DEFS = {
     { key = "minimapShow", type = "bool", default = true },
     { key = "minimapAngle", type = "int", min = 0, max = 359, default = 225 },
 }
+Settings.WATCH_GROUPS = {"flasks", "elixirs", "food", "weapon", "scrolls", "juju", "other"}
+for _, cat in ipairs(Settings.WATCH_GROUPS) do
+    DEFS[#DEFS+1] = {key="watch_" .. cat, type="bool", default=true}
+end
 for _, cat in ipairs(Settings.CATEGORIES) do
     -- Conjured food and water leave Food and Drink only once switched on: off for everyone already playing.
     -- The trinket slots and the second elixir button are optional too.

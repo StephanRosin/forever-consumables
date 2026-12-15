@@ -36,7 +36,7 @@ local function eachBagItem(fn)
 end
 
 function Bags.Scan()
-    local byCat, seen = {}, {}
+    local byCat, seen = { raidBuffs = {} }, {}
     local custom = {}
     for _, cat in ipairs(ns.Settings.CUSTOM) do
         for _, id in ipairs(ns.Settings.CustomItems(cat)) do
@@ -54,8 +54,12 @@ function Bags.Scan()
             if cats[1] == "scrolls" and not mage and ns.Classify.NeedsSkill(id) then cats = {} end
             -- A custom slot takes any item, and the item keeps its own category too.
             for _, cat in ipairs(custom[id] or {}) do cats[#cats + 1] = cat end
-            if #cats > 0 then
+            if #cats > 0 or ns.RaidBuffs.items[id] then
                 local entry = newEntry(id, info)
+                -- Only real bag entries, before the bar adds spells and equipped items.
+                if ns.RaidBuffs.items[id] or entry.buffFood then
+                    table.insert(byCat.raidBuffs, entry)
+                end
                 local conjured = entry.conjured and ns.Settings.Get("show_conjured")
                 for _, cat in ipairs(cats) do
                     -- Conjured food and water (also both at once) stand once in their own category.

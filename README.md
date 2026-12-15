@@ -14,6 +14,25 @@ of combat, the count's font and place, whether the automatic choice takes the wo
 items always first, which categories show and in which order, profiles with export and
 import. English, German, Spanish and French. If you use Masque, the buttons follow your skin (optional).
 
+## Consumables Watcher
+
+The Watcher tab in `/fcon` enables reminders in raid instances by default. Dungeons and solo play
+(ungrouped in the open world) have separate opt-ins. The watcher hides in combat, while dead, in
+battlegrounds and in arenas. With no buffs to apply, it disappears.
+
+- Try `/fcon watch` outdoors to toggle a preview with your own bags. Drag the title to move the window.
+  Use `/fcon watch reset` to restore its position. Width, scale and row height are on the Watcher tab.
+- Left-click to use the item. For weapon buffs the row names the hand it targets. Right-click to hide an
+  item. The Watcher tab lets you restore items and switch entire categories on or off.
+- A count means a missing buff. A coloured countdown means less than five minutes remain.
+- The watcher uses active talents to choose a tank, healer or damage profile. You can override the role.
+  Feral uses the assigned role or bear form. The window follows Forever Themes when available.
+
+The watcher reads carried items from the same scan as the bar. `Data/RaidBuffs.lua` maps supported
+long-duration buffs to their auras, competing effects and role preferences. Only one candidate per
+conflicting effect is shown, even when the active buff came from an item you no longer carry.
+New consumables with new effects may need entries in that file. Instant potions and known spells stay on the bar.
+
 ## How items are sorted
 
 1. Hand-made ID lists (`Data/Items.lua`): runes, gems, healthstones, Juju, Zanza, Blasted Lands buffs,

@@ -1,6 +1,6 @@
 --[[---------------------------------------------------------------------------
 Options.lua -- the option pages (OptionsPanel.lua builds them): General,
-Bar, Visibility, Display, Categories. Every row writes through Settings.
+Bar, Visibility, Display, Categories, Watcher. Every row writes through Settings.
 -----------------------------------------------------------------------------]]
 
 local ADDON, ns = ...
@@ -103,6 +103,45 @@ local function visibilityTab()
     }
 end
 
+local function watchTab()
+    local page = {
+        { type = "tab", label = "TAB_WATCH", icon = "IconDisplay" },
+        { type = "header", label = "WATCH_TITLE", icon = "IconConsumables" },
+        check("raidWatch", "OPT_RAID_WATCH"),
+        check("watchDungeon", "OPT_DUNGEON_WATCH"),
+        check("watchSolo", "OPT_SOLO_WATCH"),
+        select("watchRole", "OPT_WATCH_ROLE", "WATCH_"),
+        { type = "buttons", buttons = {
+            { label = "WATCH_TEST", width = 185, onClick = function() ns.Slash.watch("") end },
+            { label = "WATCH_RESET", width = 190, onClick = function() ns.Slash.watch("reset") end },
+        } },
+        { type = "header", label = "OPT_LAYOUT", icon = "IconLayout" },
+        slider("watchWidth", "WATCH_WIDTH", "px"),
+        slider("watchScale", "OPT_SCALE", "%", 5),
+        slider("watchRow", "WATCH_ROW", "px"),
+        { type = "header", label = "OPT_CATEGORIES", icon = "IconConsumables" },
+    }
+    for _, cat in ipairs(S.WATCH_GROUPS) do
+        page[#page+1] = check("watch_" .. cat, "WATCH_CAT_" .. cat:upper())
+    end
+    add(page, {
+        { type = "select", label = "WATCH_RESTORE", settingKey = "watchHidden",
+          get = function() return 0 end,
+          choices = function()
+              local items = { {value=0, label=L.WATCH_PICK} }
+              for _, id in ipairs(ns.RaidWatch.Hidden()) do
+                  items[#items+1] = {value=id, label=ns.Bags.ItemName(id)}
+              end
+              return items
+          end,
+          set = function(id) if id ~= 0 then ns.RaidWatch.HideItem(id, false) end end },
+        { type = "buttons", buttons = {
+            { label = "WATCH_RESTORE_ALL", width = 250, onClick = function() S.Set("watchHidden", "") end },
+        } },
+    })
+    return page
+end
+
 local function displayTab()
     return {
         { type = "tab", label = "TAB_DISPLAY", icon = "IconNumbers" },
@@ -184,7 +223,7 @@ local spec
 function ns.OptionsSpec()
     if not spec then
         spec = { title = L.ADDON_NAME }
-        for _, tab in ipairs({ generalTab, barTab, visibilityTab, displayTab, categoriesTab }) do add(spec, tab()) end
+        for _, tab in ipairs({ generalTab, barTab, visibilityTab, displayTab, categoriesTab, watchTab }) do add(spec, tab()) end
     end
     return spec
 end

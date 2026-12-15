@@ -422,6 +422,7 @@ function Bar.Refresh()
     updateHotkeys()
     Bar.UpdateDisplay()
     Bar.ApplyAlpha()
+    ns.WatchWindow.Update()
 end
 
 function Bar.ListOf(cat) return lastScan[cat] or {} end

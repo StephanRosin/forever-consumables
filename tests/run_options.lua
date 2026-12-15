@@ -13,7 +13,7 @@ for _, opt in ipairs(spec) do
     if opt.type == "tab" then tabs[#tabs + 1] = opt.label end
     if opt.label then rows[opt.label] = rows[opt.label] or opt end
 end
-M.check("tabs", table.concat(tabs, ","), "TAB_GENERAL,TAB_BAR,TAB_VISIBILITY,TAB_DISPLAY,TAB_CATEGORIES")
+M.check("tabs", table.concat(tabs, ","), "TAB_GENERAL,TAB_BAR,TAB_VISIBILITY,TAB_DISPLAY,TAB_CATEGORIES,TAB_WATCH")
 
 -- Every setting is reachable (keys covered by some row's settingKey).
 local covered = {}
