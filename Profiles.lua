@@ -33,6 +33,7 @@ local function Init()
     if ready then return end
     ready = true
 
+    ns.freshInstall = ForeverConsumablesProfiles == nil
     ForeverConsumablesProfiles = ForeverConsumablesProfiles or {}
     ForeverConsumablesProfiles.profiles = ForeverConsumablesProfiles.profiles or {}
     ForeverConsumablesChar = ForeverConsumablesChar or {}
@@ -55,7 +56,7 @@ function ns.DB()
     return ForeverConsumablesProfiles.profiles[ForeverConsumablesChar.active]
 end
 
--- Account wide values outside the profiles (the language).
+-- Account wide values outside the profiles (language and announcements).
 function ns.AccountDB()
     Init()
     return ForeverConsumablesProfiles

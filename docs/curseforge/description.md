@@ -8,6 +8,14 @@ A small, movable bar for your consumables: food, drink, healing and mana potions
 
 A consumables bar for **WoW: Forever**. One button per category shows the item it uses and how many you carry; a left click eats, drinks or quaffs it. No macros to write, no bag diving in the middle of a pull. English, Deutsch, Español, Français.
 
+## Consumables Watcher
+
+In raid instances, the Watcher shows missing buffs you can apply with items in your bags. It picks consumables for your role and offers one option at a time for effects that replace each other, such as flasks or weapon oils. A coloured countdown appears when a buff has less than five minutes left.
+
+- **Left-click** a reminder to use the item, or **right-click** to hide it. Drag the title to move the window.
+- Open **`/fcon` → Watcher** to adjust size and categories, restore items, override the detected role, or enable reminders in dungeons and solo play.
+- The Watcher follows Forever Themes and hides during combat, in battlegrounds and in arenas. Try **`/fcon watch`** outside instances to preview it with your own bags.
+
 ## One button per category
 - **Food**, **Drink**, **Healing**, **Mana**, **Potions**, **Flasks**, **Elixirs**, **Protection**, **Scrolls**, **Bandages**.
 - The button shows the item's icon, the **count over all your bags** and its **cooldown** (the shared potion cooldown too).

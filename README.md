@@ -16,7 +16,7 @@ import. English, German, Spanish and French. If you use Masque, the buttons foll
 
 ## Consumables Watcher
 
-The Watcher tab in `/fcon` enables reminders in raid instances by default. Dungeons and solo play
+Use `/fcon news` to reopen the latest announcement. The Watcher tab in `/fcon` enables reminders in raid instances by default. Dungeons and solo play
 (ungrouped in the open world) have separate opt-ins. The watcher hides in combat, while dead, in
 battlegrounds and in arenas. With no buffs to apply, it disappears.
 

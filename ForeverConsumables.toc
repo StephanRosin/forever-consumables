@@ -42,4 +42,5 @@ WatchWindow.lua
 Options\Widgets.lua
 OptionsPanel.lua
 Options.lua
+News.lua
 MinimapButton.lua
