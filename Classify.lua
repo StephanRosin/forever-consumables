@@ -99,11 +99,18 @@ function Classify.IsConjured(id)
     return found
 end
 
+local function skillPattern(format)
+    -- Strip argument positions before escaping '$' so Lua never reads %1 as a capture.
+    local pattern = format:gsub("%%%d+%$([sd])", "%%%1")
+    -- Escape all pattern characters, then expand only the escaped placeholders.
+    pattern = pattern:gsub("[%%%(%)%.%-%+%*%?%[%]%^%$]", "%%%0")
+    return "^" .. pattern:gsub("%%%%([sd])", { s = ".+", d = "%d+" }) .. "$"
+end
+
 -- The tooltip names a skill the item requires ("Requires Comprehension (175)").
 function Classify.NeedsSkill(id)
     if needsSkill[id] ~= nil then return needsSkill[id] end
-    local pattern = (ITEM_MIN_SKILL or "Requires %s (%d)"):gsub("[%(%)%.%-%+%*%?%[%]%^%$]", "%%%0")
-    pattern = "^" .. pattern:gsub("%%s", ".+"):gsub("%%d", "%%d+") .. "$"
+    local pattern = skillPattern(ITEM_MIN_SKILL or "Requires %s (%d)")
     local tooltip = C_TooltipInfo and C_TooltipInfo.GetItemByID(id)
     local found = false
     for _, line in ipairs(tooltip and tooltip.lines or {}) do

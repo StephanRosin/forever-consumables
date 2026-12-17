@@ -53,6 +53,24 @@ M.check("plain food is not buff food", C.IsBuffFood(4599), false)
 M.check("conjured listed", C.IsConjured(5350), true)
 M.check("not conjured", C.IsConjured(8766), false)
 
+-- Localized ITEM_MIN_SKILL may number or reorder its arguments.
+do
+    local function needsSkill(format, text)
+        ITEM_MIN_SKILL = format
+        C_TooltipInfo = { GetItemByID = function()
+            return { lines = { { leftText = "Schriftrolle: WUBBA WUBBA" }, { leftText = text } } }
+        end }
+        C.Reset()
+        return C.NeedsSkill(211784)
+    end
+    local german = "Benötigt %1$s (%2$d)"
+    M.check("German skill requirement", needsSkill(german, "Benötigt Verständnis (15)"), true)
+    M.check("level alone is not a skill", needsSkill(german, "Benötigt Stufe 15"), false)
+    M.check("skill rank must be numeric", needsSkill(german, "Benötigt Verständnis (X)"), false)
+    M.check("rank before skill", needsSkill("%2$d - %1$s", "15 - Verständnis"), true)
+    ITEM_MIN_SKILL, C_TooltipInfo = nil, nil
+end
+
 -- Spell names missing early after login: nothing is kept until all resolve.
 do
     local full = M.spells
