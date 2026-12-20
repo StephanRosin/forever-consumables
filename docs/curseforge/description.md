@@ -14,6 +14,7 @@ In raid instances, the Watcher shows missing buffs you can apply with items in y
 
 - **Left-click** a reminder to use the item, or **right-click** to hide it. Drag the title to move the window.
 - When elixirs share a cooldown, their icons dim and count down the seconds until you can use them again.
+- Casters and healers can use Mongoose for its 2% crit bonus. While a crit elixir is active, the Watcher hides the other crit elixirs until it expires.
 - The food reminder disappears while you eat or have a drink that grants Well Fed. It returns if you stop early and still need food.
 - Open **`/fcon` → Watcher** to adjust size and categories, restore items, override the detected role, or enable reminders in dungeons and solo play.
 - The Watcher follows Forever Themes and hides during combat, in battlegrounds and in arenas. Try **`/fcon watch`** outside instances to preview it with your own bags.

@@ -70,7 +70,7 @@ local NUTRITIOUS_FOOD, NUTRITIOUS_DRINK = 1248377, 1249914
 -- buffs block a recommendation, even if the matching elixir is in the bags.
 local function readAuras(now)
     if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then return end
-    local active = {}
+    local active, hidden = {}, {}
     local fed = C_Spell.GetSpellName(ns.Classify.SPELLS.wellFed)
     local food = C_Spell.GetSpellName(ns.Classify.SPELLS.food)
     local meal = C_Spell.GetSpellName(NUTRITIOUS_FOOD)
@@ -92,9 +92,16 @@ local function readAuras(now)
             local expires = aura.expirationTime
             local left = not secret(expires) and expires and expires > 0 and expires - now or math.huge
             for _, key in ipairs(keys) do active[key] = math.max(active[key] or 0, left) end
+            -- During the warning period only offer to renew the actual
+            -- crit elixir, never a substitute with the same bonus.
+            if left > 0 and Data.critElixirs[id] then
+                for auraID, itemID in pairs(Data.critElixirs) do
+                    if auraID ~= id then hidden[itemID] = true end
+                end
+            end
         end
     end
-    return active
+    return active, hidden
 end
 
 -- WeaponSlot is zero-based. Secure item actions use inventory slots 16/17.
@@ -173,9 +180,8 @@ local function category(item, rule)
     return "elixirs"
 end
 
-local function candidates(list, role, class, hands)
+local function candidates(list, role, class, hands, hidden)
     local out, level = {}, UnitLevel("player")
-    local hidden = {}
     for _, id in ipairs(Watch.Hidden()) do hidden[id] = true end
     for _, item in ipairs(list) do
         local rule = Data.items[item.id] or (item.buffFood and Data.otherFood)
@@ -203,10 +209,10 @@ end
 
 function Watch.Missing(list, role, class)
     if #list == 0 or InCombatLockdown() then return {} end
-    local active = readAuras(GetTime())
+    local active, hidden = readAuras(GetTime())
     if not active then return {} end
     local rows, used = {}, {}
-    for _, row in ipairs(candidates(list, role, class, weapons(active))) do
+    for _, row in ipairs(candidates(list, role, class, weapons(active), hidden)) do
         local left = 0
         for _, key in ipairs(row.keys) do left = math.max(left, active[key] or 0) end
         local id = row.item.id

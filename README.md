@@ -26,6 +26,9 @@ battlegrounds and in arenas. With no buffs to apply, it disappears.
   item. The Watcher tab lets you restore items and switch entire categories on or off.
 - A count means a missing buff. A coloured countdown means less than five minutes remain.
 - A number on a dimmed elixir icon shows how many seconds until you can use it.
+- Casters and healers can use Mongoose for its 2% critical strike chance. The watcher prefers
+  Intellect or Spirit when available. While a crit elixir is active, only that same elixir can
+  appear for renewal, even if you have a higher-priority alternative.
 - The food reminder disappears while you eat or have a drink that grants Well Fed.
   If you stop early and still need food, the reminder returns.
 - The watcher uses active talents to choose a tank, healer or damage profile. You can override the role.

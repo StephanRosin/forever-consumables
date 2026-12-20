@@ -49,12 +49,22 @@ add("hp5", all, {3382,3219,3388,3222,3826,3223,20004,24361})
 add("hp5 mp5", {heal=1,spell=1,tank=2}, {250336,1250932})
 add("intellect", {heal=2,spell=2,HUNTER=1}, {3383,3166,250353,1250988,250354,1250989,9179,11396,12458,16327})
 add("spirit", mana, {250344,1250974,250345,1250976,250346,1250978,250347,1250979})
-add("intellect spirit", mana, {13447,17535})
-add("intellect crit", {heal=4,spell=5}, {250337,1250940})
-add("spirit crit", {heal=5,spell=4}, {250338,1250941,250348,1250981})
+add("intellect spirit", mana, {13447,17535}) -- Elixir of the Sages, without crit
 add("agility intellect", {physical=1,HUNTER=3}, {250328,1250918})
-add("agility crit", {physical=5,tank=5}, {13452,17538})
-add("strength crit", {physical=4,tank=4,WARRIOR=6}, {250351,1250986})
+
+-- Only one elixir's 2% crit counts. Mongoose also grants spell crit,
+-- but casters and healers prefer the Intellect or Spirit variants.
+Data.critElixirs = {}
+local function critElixir(stat, scores, item, aura)
+    add(stat .. " crit", scores, {item,aura})
+    Data.critElixirs[aura] = item
+end
+critElixir("intellect", {heal=4,spell=5}, 250337,1250940) -- Owl
+critElixir("spirit", {heal=5,spell=4}, 250338,1250941) -- Sages
+critElixir("spirit", {heal=5,spell=4}, 250348,1250981) -- Whale
+critElixir("agility", {physical=5,tank=5,heal=3,spell=3}, 13452,17538) -- Mongoose
+critElixir("strength", {physical=4,tank=4,WARRIOR=6}, 250351,1250986) -- Grizzly
+
 add("strength agility", {physical=3,tank=3}, {250350,1250985})
 add("strength stamina", melee, {13453,17537})
 add("strength", melee, {2454,2367,3391,3164,250349,1250984,9206,11405})

@@ -200,6 +200,41 @@ carry({[13511]=1})
 check("unloaded", count(), 0)
 M.items[13511].uncached = nil
 
+-- Only the active 2% crit elixir can be refreshed, even below five minutes.
+local mongoose, owl, sages, whale, grizzly = 13452, 250337, 250338, 250348, 250351
+carry({[mongoose]=1})
+check("healer can use Mongoose", visible(mongoose) ~= nil, true)
+spec = 3
+step()
+check("caster can use Mongoose", visible(mongoose) ~= nil, true)
+buff(17535,900)
+check("plain Intellect/Spirit Sages has no crit", visible(mongoose) ~= nil, true)
+buff(nil)
+carry({[mongoose]=1,[owl]=1,[sages]=1,[whale]=1,[grizzly]=1})
+check("one crit elixir for casters", count(), 1)
+check("caster prefers Owl", visible(owl) ~= nil, true)
+auras = {{spellId=1459},{spellId=14752}}
+M.Fire("UNIT_AURA","player")
+check("Intellect and Spirit covered, use Mongoose", visible(mongoose) ~= nil, true)
+for item, aura in pairs({[mongoose]=17538,[owl]=1250940,[sages]=1250941,[whale]=1250981}) do
+    buff(aura,900)
+    check("no alternatives while active " .. item, count(), 0)
+    buff(aura,120)
+    check("single refresh " .. item, count(), 1)
+    local row = visible(item)
+    check("refresh same elixir " .. item, row and row.time:GetText(), "2:00")
+end
+buff(1250986,60)
+check("active Grizzly blocks caster alternatives", count(), 0)
+carry({[owl]=1,[sages]=1})
+buff(17538,15)
+check("last Mongoose consumed, no early replacement", count(), 0)
+buff(nil)
+check("alternatives return on expiry", visible(owl) ~= nil, true)
+spec = 2
+step()
+check("healer prefers Sages", visible(sages) ~= nil, true)
+
 -- Drinking one elixir removes its row. The remaining icons share the
 -- cooldown, independently of the stock or buff time on the right.
 carry({[250333]=1,[9179]=5,[13445]=4,[13511]=2})
