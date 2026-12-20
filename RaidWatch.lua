@@ -62,12 +62,19 @@ function Watch.Role()
     return roles[role] or dps, class
 end
 
+-- Forever uses separate "Nutritious Food" and "Nutritious Drink" auras.
+-- Match their localized names across ranks, as for regular food and Well Fed.
+local NUTRITIOUS_FOOD, NUTRITIOUS_DRINK = 1248377, 1249914
+
 -- Keep the longest remaining effect per stat. Unknown durations and class
 -- buffs block a recommendation, even if the matching elixir is in the bags.
 local function readAuras(now)
     if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then return end
     local active = {}
     local fed = C_Spell.GetSpellName(ns.Classify.SPELLS.wellFed)
+    local food = C_Spell.GetSpellName(ns.Classify.SPELLS.food)
+    local meal = C_Spell.GetSpellName(NUTRITIOUS_FOOD)
+    local drink = C_Spell.GetSpellName(NUTRITIOUS_DRINK)
     local auras = C_UnitAuras.GetUnitAuras("player", "HELPFUL")
     if not auras then return end
     for _, aura in ipairs(auras) do
@@ -75,8 +82,12 @@ local function readAuras(now)
         if secret(id) then return end
         local blocked = Data.classBuffs[id]
         if blocked then active[blocked] = math.huge end
+        local name = not secret(aura.name) and aura.name
+        -- A short eating aura would itself trigger the five-minute warning.
+        -- Suppress food only for this scan so standing up restores the reminder.
+        if name and (name == food or name == meal or name == drink) then active.food = math.huge end
         local keys = Data.auras[id]
-        if not keys and fed and not secret(aura.name) and aura.name == fed then keys = Data.otherFood.effects end
+        if not keys and fed and name == fed then keys = Data.otherFood.effects end
         if keys then
             local expires = aura.expirationTime
             local left = not secret(expires) and expires and expires > 0 and expires - now or math.huge

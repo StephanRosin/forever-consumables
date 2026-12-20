@@ -110,7 +110,7 @@ for effect, ids in pairs({
     for _, id in ipairs(ids) do Data.classBuffs[id] = effect end
 end
 
--- Eating casts a short spell first. Its triggered buff is what counts.
+-- Track the long buff here. RaidWatch handles the short eating aura separately.
 local function food(scores, aura, ids)
     local rule = {effects={"food"}, scores=scores}
     Data.auras[aura] = rule.effects
