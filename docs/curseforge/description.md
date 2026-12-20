@@ -13,6 +13,7 @@ A consumables bar for **WoW: Forever**. One button per category shows the item i
 In raid instances, the Watcher shows missing buffs you can apply with items in your bags. It picks consumables for your role and offers one option at a time for effects that replace each other, such as flasks or weapon oils. A coloured countdown appears when a buff has less than five minutes left.
 
 - **Left-click** a reminder to use the item, or **right-click** to hide it. Drag the title to move the window.
+- When elixirs share a cooldown, their icons dim and count down the seconds until you can use them again.
 - Open **`/fcon` → Watcher** to adjust size and categories, restore items, override the detected role, or enable reminders in dungeons and solo play.
 - The Watcher follows Forever Themes and hides during combat, in battlegrounds and in arenas. Try **`/fcon watch`** outside instances to preview it with your own bags.
 

@@ -82,6 +82,10 @@ local function newRow(i)
     b.icon = b:CreateTexture(nil,"ARTWORK")
     b.icon:SetPoint("LEFT", 3, 0)
     b.icon:SetTexCoord(0.07,0.93,0.07,0.93)
+    b.cooldown = Style.Text(b, 14)
+    b.cooldown:SetPoint("CENTER", b.icon)
+    b.cooldown:SetTextColor(1,1,1)
+    b.cooldown:Hide()
     b.time = Style.Text(b,12)
     b.time:SetPoint("RIGHT", -5, 0)
     b.label = Style.Text(b,12)
@@ -101,6 +105,33 @@ local function newRow(i)
     return b
 end
 
+-- The one-second buff tick is out of sync with item use. Only run this
+-- clock while cooling down, and only repaint when the digit changes.
+local function tickCooldown(b)
+    local seconds = math.ceil(b.cooldownEnd - GetTime())
+    if seconds <= 0 then
+        b:SetScript("OnUpdate", nil)
+        b.cooldown:Hide()
+        b.icon:SetVertexColor(1,1,1)
+        b.cooldownSeconds = nil
+    elseif seconds ~= b.cooldownSeconds then
+        b.cooldownSeconds = seconds
+        b.cooldown:SetText(tostring(seconds))
+    end
+end
+
+local function updateCooldown(b)
+    local left = b.elixir and ns.Choice.Remaining(b.elixir) or 0
+    if not b.cooldownSeconds then
+        if left <= 0 then return end
+        b.icon:SetVertexColor(0.35,0.35,0.35)
+        b.cooldown:Show()
+        b:SetScript("OnUpdate", tickCooldown)
+    end
+    b.cooldownEnd = GetTime() + left
+    tickCooldown(b)
+end
+
 local function showRow(i, row)
     local b = frame.rows[i] or newRow(i)
     if b.width ~= frame.width or b.height ~= frame.rowHeight then
@@ -117,6 +148,8 @@ local function showRow(i, row)
         b:SetAttribute("target-slot", row.slot)
     end
     b.icon:SetTexture(item.icon)
+    b.elixir = row.category == "elixirs" and item
+    updateCooldown(b)
     if b.ink ~= frame.ink then
         b.ink = frame.ink
         b.label:SetFont(frame.body,frame.size,"")
@@ -201,6 +234,12 @@ ns.On("ZONE_CHANGED_NEW_AREA", function() preview = false; Window.Update() end)
 ns.On("PLAYER_REGEN_DISABLED", function() fighting = true; Window.Update() end)
 ns.On("PLAYER_REGEN_ENABLED", function() fighting = false; Window.Update() end)
 ns.On("UNIT_AURA", function(unit) if unit == "player" and ticker then draw() end end)
+ns.On("BAG_UPDATE_COOLDOWN", function()
+    if not ticker or not frame or not frame:IsVisible() or InCombatLockdown() then return end
+    for _, b in ipairs(frame.rows) do
+        if b:IsShown() and b.elixir then updateCooldown(b) end
+    end
+end)
 ns.On("WEAPON_ENCHANT_CHANGED", function() if ticker then draw() end end)
 ns.On("PLAYER_TALENT_UPDATE", function() if ticker then draw() end end)
 ns.Locale.OnChange(function() if ticker then draw() end end)

@@ -200,6 +200,41 @@ carry({[13511]=1})
 check("unloaded", count(), 0)
 M.items[13511].uncached = nil
 
+-- Drinking one elixir removes its row. The remaining icons share the
+-- cooldown, independently of the stock or buff time on the right.
+carry({[250333]=1,[9179]=5,[13445]=4,[13511]=2})
+buff(1250926,1800)
+check("used elixir disappears", visible(250333), nil)
+local started = GetTime()
+for _, id in ipairs({9179,13445,13511}) do M.cooldowns[id] = {started,3.5} end
+M.Fire("BAG_UPDATE_COOLDOWN")
+local intellect, armor = visible(9179), visible(13445)
+check("immediate cooldown", intellect.cooldown:GetText(), "4")
+check("shared cooldown", armor.cooldown:GetText(), "4")
+check("stock during cooldown", armor.time:GetText(), "×4")
+check("no flask countdown", visible(13511).cooldown:IsShown(), false)
+buff(11396,100)
+check("reused row clears countdown", visible(250333).cooldown:IsShown(), false)
+intellect = visible(9179)
+check("countdown follows item", intellect.cooldown:GetText(), "4")
+check("buff time during cooldown", intellect.time:GetText(), "1:40")
+M.now = started + 0.6
+intellect:GetScript("OnUpdate")(intellect)
+check("fraction rounds up", intellect.cooldown:GetText(), "3")
+M.now = started + 3.49
+intellect:GetScript("OnUpdate")(intellect)
+check("last fraction", intellect.cooldown:GetText(), "1")
+M.now = started + 3.5
+intellect:GetScript("OnUpdate")(intellect)
+check("ready without event", intellect.cooldown:IsShown(), false)
+check("ready stops clock", intellect:GetScript("OnUpdate"), nil)
+check("ready restores icon", intellect.icon._vertex[1], 1)
+M.cooldowns[9179] = {{},{}}
+step()
+check("unreadable cooldown", intellect.cooldown:IsShown(), false)
+M.cooldowns = {}
+buff(nil)
+
 carry({[13511]=1,[250337]=1,[250338]=1,[250333]=1,[249870]=1,[13931]=1,[13930]=1})
 check("flask, one crit elixir, healing and one food", count(), 4)
 check("healing food", visible(249870) ~= nil, true)

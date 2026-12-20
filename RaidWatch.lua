@@ -169,11 +169,12 @@ local function candidates(list, role, class, hands)
     for _, item in ipairs(list) do
         local rule = Data.items[item.id] or (item.buffFood and Data.otherFood)
         local score = rule and priority(rule, role, class)
-        if score and not hidden[item.id] and ns.Settings.Get("watch_" .. category(item, rule))
+        local cat = score and category(item, rule)
+        if cat and not hidden[item.id] and ns.Settings.Get("watch_" .. cat)
             and item.count > 0 and item.minLevel <= level and C_Item.IsItemDataCachedByID(item.id) then
             local kind = rule.weapon
             if not kind then
-                out[#out+1] = {item=item, score=score, keys=rule.effects}
+                out[#out+1] = {item=item, score=score, keys=rule.effects, category=cat}
             else
                 for slot = 0, 1 do
                     if hands[slot] and (kind == hands[slot] or kind == "stone" or kind == "poison"
