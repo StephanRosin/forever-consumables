@@ -163,6 +163,7 @@ local function displayTab()
         select("arrowMode", "OPT_ARROW", "ARROW_"),
         check("tooltip", "OPT_TOOLTIP"),
         check("showKeybind", "OPT_SHOW_KEYBIND"),
+        check("showBuffTimers", "OPT_BUFF_TIMERS"),
         check("autoWorst", "OPT_AUTO_WORST"),
         check("conjuredFirst", "OPT_CONJURED_FIRST"),
         check("buffFoodUnfed", "OPT_BUFF_FOOD_UNFED"),

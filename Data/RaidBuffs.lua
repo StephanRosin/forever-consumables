@@ -2,7 +2,7 @@
 -- Item IDs decide what we can offer. Aura IDs are independent of the bags:
 -- a flask keeps blocking the other flasks after its last bottle is gone.
 local _, ns = ...
-local Data = { items = {}, auras = {}, classBuffs = {} }
+local Data = { items = {}, itemAura = {}, auras = {}, classBuffs = {} }
 ns.RaidBuffs = Data
 
 -- Priorities within overlapping effects. Spell and physical are the two
@@ -19,6 +19,7 @@ local function add(keys, scores, pairsOfIDs)
     for i = 1, #pairsOfIDs, 2 do
         local item, aura = pairsOfIDs[i], pairsOfIDs[i+1]
         Data.items[item] = rule
+        Data.itemAura[item] = aura
         Data.auras[aura] = rule.effects
     end
 end
@@ -124,7 +125,10 @@ end
 local function food(scores, aura, ids)
     local rule = {effects={"food"}, scores=scores}
     Data.auras[aura] = rule.effects
-    for _, id in ipairs(ids) do Data.items[id] = rule end
+    for _, id in ipairs(ids) do
+        Data.items[id] = rule
+        Data.itemAura[id] = aura
+    end
 end
 food({tank=6,physical=1,spell=1,heal=1}, 1248406, {3663,3665,3666,3729,5472,5474,5479,5525,5526,5527,6038,6888,12213,12214,12215,12218,16766,17222,250068,250078,250080,250081,263509,268912,268913})
 food({physical=5,tank=4}, 1248420, {1017,2680,2684,3662,3664,3727,3728,12209,12212,13851,18045,20074,250069,250072,287973})

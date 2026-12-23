@@ -23,4 +23,9 @@
     <Binding name="CLICK ForeverConsumablesButton_custom1:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_custom2:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
     <Binding name="CLICK ForeverConsumablesButton_custom3:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
+    <Binding name="CLICK ForeverConsumablesButton_custom4:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
+    <Binding name="CLICK ForeverConsumablesButton_custom5:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
+    <Binding name="CLICK ForeverConsumablesButton_custom6:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
+    <Binding name="CLICK ForeverConsumablesButton_custom7:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
+    <Binding name="CLICK ForeverConsumablesButton_custom8:LeftButton" category="BINDING_HEADER_FOREVERCONSUMABLES"/>
 </Bindings>

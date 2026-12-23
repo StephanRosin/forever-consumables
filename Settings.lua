@@ -11,13 +11,20 @@ local Settings = {}
 ns.Settings = Settings
 
 Settings.CATEGORIES = { "food", "drink", "conjured", "healing", "healthstone", "mana", "runes", "potions", "flasks", "elixirs", "elixirs2", "juju", "protection",
-    "scrolls", "bandages", "weapon", "quest", "trinket1", "trinket2", "hearthstone", "other",
-    "custom1", "custom2", "custom3" }
--- Off by default, so nothing moves for players already using the bar.
--- Three fixed slots with items the player picks: the secure buttons and Bindings.xml need fixed names.
-Settings.CUSTOM = { "custom1", "custom2", "custom3" }
-Settings.OPTIONAL = { conjured = true, elixirs2 = true, runes = true, juju = true,
-    custom1 = true, custom2 = true, custom3 = true }
+    "scrolls", "bandages", "weapon", "quest", "trinket1", "trinket2", "hearthstone", "other" }
+Settings.OPTIONAL = { conjured = true, elixirs2 = true, runes = true, juju = true }
+-- Keep these names in sync with the secure clicks in Bindings.xml.
+Settings.CUSTOM = {}
+local CUSTOM_SLOTS = 8
+for i = 1, CUSTOM_SLOTS do
+    local cat = "custom" .. i
+    Settings.CUSTOM[i] = cat
+    Settings.CATEGORIES[#Settings.CATEGORIES + 1] = cat
+    Settings.OPTIONAL[cat] = true
+    for _, strings in pairs(ns.Locales) do
+        strings["CAT_" .. cat:upper()] = strings.CAT_CUSTOM:format(i)
+    end
+end
 Settings.POINTS = { "TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT", "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" }
 
 local DEFS = {
@@ -68,6 +75,7 @@ local DEFS = {
     { key = "arrowMode", type = "enum", values = { "RIGHT", "BELOW", "RIGHTCLICK" }, default = "RIGHTCLICK" },
     { key = "tooltip", type = "bool", default = true },
     { key = "showKeybind", type = "bool", default = true },
+    { key = "showBuffTimers", type = "bool", default = false },
     { key = "autoWorst", type = "bool", default = false },
     { key = "conjuredFirst", type = "bool", default = true },
     { key = "buffFoodUnfed", type = "bool", default = false },

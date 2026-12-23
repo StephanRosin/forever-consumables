@@ -14,6 +14,22 @@ of combat, the count's font and place, whether the automatic choice takes the wo
 items always first, which categories show and in which order, profiles with export and
 import. English, German, Spanish and French. If you use Masque, the buttons follow your skin (optional).
 
+## Buff timers and custom buttons
+
+Open `/fcon` → **Categories** and add an item by name or ID to any of the eight custom buttons.
+Adding the first item enables the button. Give each elixir its own button to see several timers at once.
+You can bind a separate key to each button.
+
+Under **Display**, turn on **Show buff timers below buttons**. The timer follows the item currently
+shown on each button, including custom buttons. It turns amber with less than five minutes left.
+Small buttons use rounded-up minutes or seconds when the full time would be too wide.
+The timer is independent of the Watcher and works outside instances.
+
+The bar matches an active player buff by its exact aura ID from `Data/RaidBuffs.lua` or, for other
+items, by the item's use spell. It leaves the timer blank when the client hides the duration or
+the effect has no matching player buff, such as a weapon enchant. If the item runs out and the
+button disappears or switches items, its timer goes away too.
+
 ## Consumables Watcher
 
 Use `/fcon news` to reopen the latest announcement. The Watcher tab in `/fcon` enables reminders in raid instances by default. Dungeons and solo play

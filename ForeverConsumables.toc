@@ -32,6 +32,7 @@ Bags.lua
 Choice.lua
 Visibility.lua
 Layout.lua
+BuffTimers.lua
 Bar.lua
 Picker.lua
 Options\GoldArt.lua

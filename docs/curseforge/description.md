@@ -22,6 +22,7 @@ In raid instances, the Watcher shows missing buffs you can apply with items in y
 ## One button per category
 - **Food**, **Drink**, **Healing**, **Mana**, **Potions**, **Flasks**, **Elixirs**, **Protection**, **Scrolls**, **Bandages**.
 - The button shows the item's icon, the **count over all your bags** and its **cooldown** (the shared potion cooldown too).
+- Turn on **Show buff timers below buttons** under **Display** to see how long each active buff has left. The timer follows the item shown, turns amber below five minutes and works independently of the Watcher. It appears when the addon can match the item to a player buff with a readable duration.
 - **Left click uses it.** Works in combat like any action button.
 - **Weapon oils, stones and rogue poisons** go on your main hand with a click, on your off hand with a shift-click, no cursor targeting. Shamans find their weapon imbues (highest known rank) on the same button.
 - **A key for every category**: set it in the game's key bindings, section "Forever Consumables". The key shows on the button (one setting turns that off). For the off hand of weapon oils, bind Shift plus a key as well.
@@ -44,7 +45,7 @@ In raid instances, the Watcher shows missing buffs you can apply with items in y
 - Fire, Frost, Nature, Shadow, Arcane and Holy Protection, Free Action, Living Action, Restorative, Purification.
 - Scrolls of every stat and rank, every bandage. Forever's mage scrolls that need Comprehension show for mages only.
 - **Hearthstone**, and Astral Recall for shamans: whichever is ready, Astral Recall first (right click to pick one for good).
-- **Three custom buttons** (Categories page): add any item by name or item ID, and remove it again from a list of names. Each item keeps its usual button too, and each custom button has its own keybinding. A name is found when the item is in your bags; otherwise enter its item ID.
+- Set up **eight custom buttons** under **Categories**. Add an item by name if it's in your bags, or enter its item ID. Each button has its own keybinding. Give each elixir a separate button to see their timers side by side.
 
 ## Collapse it
 - A small **+/–** tab at the start of the bar folds it away to just that tab and opens it again, **also in combat**. Remembered per character.

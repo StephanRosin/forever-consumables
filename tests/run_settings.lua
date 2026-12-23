@@ -23,22 +23,26 @@ M.check("colour refused", S.Set("borderColor", { 1, 2 }), false)
 
 -- Order: default, moving, unknown and missing keys.
 M.check("default order", table.concat(S.Order(), ","),
-    "food,drink,conjured,healing,healthstone,mana,runes,potions,flasks,elixirs,elixirs2,juju,protection,scrolls,bandages,weapon,quest,trinket1,trinket2,hearthstone,other,custom1,custom2,custom3")
+    "food,drink,conjured,healing,healthstone,mana,runes,potions,flasks,elixirs,elixirs2,juju,protection,scrolls,bandages,weapon,quest,trinket1,trinket2,hearthstone,other,custom1,custom2,custom3,custom4,custom5,custom6,custom7,custom8")
 S.MoveTo("bandages", 1)
 M.check("moved to front", S.Order()[1], "bandages")
 M.check("position", S.Position("food"), 2)
 ns.DB().order = "mana,junk,mana,food"
 M.check("cleaned order", table.concat(S.Order(), ","),
-    "mana,food,drink,conjured,healing,healthstone,runes,potions,flasks,elixirs,elixirs2,juju,protection,scrolls,bandages,weapon,quest,trinket1,trinket2,hearthstone,other,custom1,custom2,custom3")
+    "mana,food,drink,conjured,healing,healthstone,runes,potions,flasks,elixirs,elixirs2,juju,protection,scrolls,bandages,weapon,quest,trinket1,trinket2,hearthstone,other,custom1,custom2,custom3,custom4,custom5,custom6,custom7,custom8")
 
 -- Export / import round trip.
 S.Set("visMode", "COMBAT")
 S.Set("borderColor", { 1, 0, 0, 1 })
 S.Set("countFont", "Arial; Narrow=1")
 S.Set("show_food", false)
+S.Set("showBuffTimers", true)
+S.SetCustomItems("custom8", {9179, 13452})
 local text = S.Export()
 M.check("export prefix", text:sub(1, 4), "FC1;")
 ns.SwitchProfile("Other")
+S.Set("showBuffTimers", false)
+S.SetCustomItems("custom8", {})
 S.Set("visMode", "NEVER")
 M.check("import ok", (S.Import(text)), true)
 M.check("import mode", S.Get("visMode"), "COMBAT")
@@ -46,6 +50,8 @@ M.check("import colour", S.Get("borderColor")[1], 1)
 M.check("import text escaped", S.Get("countFont"), "Arial; Narrow=1")
 M.check("import order", S.Order()[1], "mana")
 M.check("import false survives", S.Get("show_food"), false)
+M.check("import timer setting", S.Get("showBuffTimers"), true)
+M.check("import eighth slot", S.Get("items_custom8"), "9179,13452")
 
 -- A hand-edited out-of-range value is clamped on read.
 ns.DB().size = 999

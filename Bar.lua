@@ -28,9 +28,8 @@ Bar.ICONS = {
     quest = "Interface\\Icons\\INV_Misc_Note_01",
     trinket1 = "Interface\\Icons\\INV_Jewelry_Talisman_07", trinket2 = "Interface\\Icons\\INV_Jewelry_Talisman_07",
     hearthstone = "Interface\\Icons\\INV_Misc_Rune_01", other = "Interface\\Icons\\INV_Misc_QuestionMark",
-    custom1 = "Interface\\Icons\\INV_Misc_Bag_10", custom2 = "Interface\\Icons\\INV_Misc_Bag_10",
-    custom3 = "Interface\\Icons\\INV_Misc_Bag_10",
 }
+for _, cat in ipairs(S.CUSTOM) do Bar.ICONS[cat] = "Interface\\Icons\\INV_Misc_Bag_10" end
 local MAIN_HAND_SLOT, OFF_HAND_SLOT = 16, 17
 Bar.MAIN_HAND_SLOT, Bar.OFF_HAND_SLOT = MAIN_HAND_SLOT, OFF_HAND_SLOT   -- the picker's rows aim the same way
 local TOGGLE_OPEN = "Interface\\Buttons\\UI-MinusButton-Up"
@@ -351,6 +350,7 @@ function Bar.Refresh()
 
     local arrowMode = S.Get("arrowMode")
     local g = ns.Layout.Compute({ count = #visible, perRow = S.Get("perRow"), size = S.Get("size"),
+        showBuffTimers = S.Get("showBuffTimers"),
         spacing = S.Get("spacing"), orientation = S.Get("orientation"), arrowMode = arrowMode,
         growX = S.Get("growX"), growY = S.Get("growY"), toggle = S.Get("showToggle") })
     local size = S.Get("size")
@@ -389,7 +389,7 @@ function Bar.Refresh()
             b.arrow.icon:SetAtlas(ARROW_ATLAS.RIGHT)
         elseif g.arrow == "BELOW" then
             b.arrow:SetSize(size, ns.Layout.ARROW)
-            b.arrow:SetPoint("TOP", b, "BOTTOM", 0, 0)
+            b.arrow:SetPoint("TOP", b, "BOTTOM", 0, -g.timer)
             b.arrow.icon:SetAtlas(ARROW_ATLAS.BELOW)
         end
         b.arrow:SetShown(g.arrow ~= nil)
@@ -420,6 +420,7 @@ function Bar.Refresh()
     applyBorder()
     Bar.mover:SetShown(not S.Get("locked"))
     updateHotkeys()
+    ns.BuffTimers.Bind(bar, buttons, g.timer > 0, size)
     Bar.UpdateDisplay()
     Bar.ApplyAlpha()
     ns.WatchWindow.Update()

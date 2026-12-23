@@ -3,26 +3,27 @@ Layout.lua -- where the toggle, the bar and each button go, from the
 settings alone (no frames), relative to the holder's top left corner.
 The toggle sits at the start: left of the bar when it runs horizontally,
 above it when vertically, mirrored by growX = "LEFT" / growY = "UP" so it
-stays next to the first button. A cell is the button plus its arrow (right or
-below); perRow counts cells along the bar's direction.
+stays next to the first button. A cell includes the optional buff timer
+below the button and the arrow to the right or below both.
 -----------------------------------------------------------------------------]]
 
 local ADDON, ns = ...
 
-local Layout = { ARROW = 12, TOGGLE = 14, PAD = 3 }
+local Layout = { TIMER = 14, ARROW = 12, TOGGLE = 14, PAD = 3 }
 ns.Layout = Layout
 
 function Layout.Compute(o)
     local arrow = (o.arrowMode == "RIGHT" or o.arrowMode == "BELOW") and o.arrowMode or nil
     local cw = o.size + (arrow == "RIGHT" and Layout.ARROW or 0)
-    local ch = o.size + (arrow == "BELOW" and Layout.ARROW or 0)
+    local timer = o.showBuffTimers and Layout.TIMER or 0
+    local ch = o.size + timer + (arrow == "BELOW" and Layout.ARROW or 0)
     local horizontal = o.orientation ~= "VERTICAL"
     local along = math.min(o.count, o.perRow)
     local across = o.count > 0 and math.ceil(o.count / o.perRow) or 0
     local cols, rows = along, across
     if not horizontal then cols, rows = across, along end
 
-    local g = { cells = {}, arrow = arrow }
+    local g = { cells = {}, arrow = arrow, timer = timer }
     for i = 1, o.count do
         local a, b = (i - 1) % o.perRow, math.floor((i - 1) / o.perRow)
         local col, row = a, b
