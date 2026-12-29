@@ -12,7 +12,9 @@ ns.Visibility = Visibility
 
 local BASE = { ALWAYS = "show", COMBAT = "[combat] show; hide", NOCOMBAT = "[combat] hide; show", NEVER = "hide" }
 
+-- Visibility.muted (Suite.lua): off until the next loading.
 function Visibility.Driver(get, env)
+    if Visibility.muted then return "hide" end
     local mode = get("visMode")
     if mode == "NEVER" then return "hide" end
     if get("visInstance") and not env.inInstance then return "hide" end

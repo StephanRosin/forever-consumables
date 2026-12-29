@@ -208,6 +208,7 @@ end
 
 -- Allowlist: even a manual preview cannot show in a battleground or arena.
 local function enabled()
+    if ns.Visibility.muted then return false end
     local inside, kind = IsInInstance()
     if kind == "raid" and inside then return ns.Settings.Get("raidWatch") end
     if kind == "party" and inside then return ns.Settings.Get("watchDungeon") end
