@@ -212,10 +212,11 @@ function Bar.Create()
     end)
 end
 
--- The holder's offset from its point on the screen, in its own scale.
-function Bar.SavePosition()
+-- The holder's offset from its point on the screen, in its own scale. Without
+-- left and bottom: where it is now.
+function Bar.SavePosition(left, bottom)
     local holder, point = Bar.holder, S.Get("point")
-    local left, bottom = holder:GetLeft(), holder:GetBottom()
+    if not left then left, bottom = holder:GetLeft(), holder:GetBottom() end
     if not left then return end
     local w, h = holder:GetWidth(), holder:GetHeight()
     local s = holder:GetEffectiveScale() / UIParent:GetEffectiveScale()

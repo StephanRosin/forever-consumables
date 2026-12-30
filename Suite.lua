@@ -38,3 +38,18 @@ function api.Mute(on)
     ns.Bar.ApplyVisibility()
     ns.WatchWindow.Update()
 end
+
+-- Docking in the suite: the bar with its toggle.
+function api.DockList() return { 1 } end
+
+function api.DockFrame()
+    local holder = ns.Bar.holder
+    if holder then return holder, 0, holder:GetWidth(), holder:GetWidth() end
+end
+
+function api.DockPlace(_, right, top)
+    local holder = ns.Bar.holder
+    if not holder or InCombatLockdown() then return end
+    local scale = holder:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    ns.Bar.SavePosition(right / scale - holder:GetWidth(), top / scale - holder:GetHeight())
+end
